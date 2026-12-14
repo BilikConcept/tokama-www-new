@@ -980,3 +980,33 @@
   .pricingEmpty button { justify-self: start; }
   .pricingDates { grid-template-columns: 1fr; }
 }
+
+/* Zadatek przy rezerwacji */
+.depositPanel { display: grid; gap: 16px; padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: #faf9f6; }
+.depositHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.depositHead .eyebrow { margin: 0; }
+.depositModes { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+.depositModes button { min-height: 36px; padding: 0 15px; border: 0; border-radius: 999px; background: transparent; color: #555; cursor: pointer; font-size: 11px; }
+.depositModes button.active { background: var(--ink); color: #fff; }
+.depositInput { display: grid; gap: 7px; max-width: 260px; color: #777; font-size: 9px; letter-spacing: .13em; text-transform: uppercase; }
+.depositInput div { display: flex; align-items: center; height: 48px; padding: 0 14px; border: 1px solid #ddd; border-radius: 14px; background: #fff; }
+.depositInput input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 24px/1 Georgia, serif; color: var(--ink); }
+.depositInput b { color: #888; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.depositPresets { display: flex; gap: 6px; }
+.depositPresets button { min-height: 32px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; font-size: 11px; }
+.depositSummary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.depositSummary span { display: grid; gap: 5px; padding: 14px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.depositSummary small { color: #888; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+.depositSummary strong { font: 400 20px/1.1 Georgia, serif; }
+.depositSummary span:nth-child(2) { border-color: var(--ink); }
+.depositError { margin: 0; color: #a90000; font-size: 12px; }
+.depositNote { margin: 0; color: #666; font-size: 12px; line-height: 1.5; }
+.stayActions > button:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 640px) { .depositSummary { grid-template-columns: 1fr; } }
+.depositEmailTools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.depositEmailTools button { min-height: 38px; padding: 0 15px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; font-size: 11px; }
+.depositEmailTools button:disabled { opacity: .4; cursor: not-allowed; }
+.depositEmailTools input { flex: 1; min-width: 200px; height: 38px; padding: 0 14px; border: 1px solid #ddd; border-radius: 999px; background: #fff; font-size: 12px; }
+.depositEmailPreview { display: grid; gap: 8px; }
+.depositEmailPreview small { color: #777; font-size: 11px; }
+.depositEmailPreview iframe { width: 100%; height: 620px; border: 1px solid var(--line); border-radius: 14px; background: #f4f2ed; }

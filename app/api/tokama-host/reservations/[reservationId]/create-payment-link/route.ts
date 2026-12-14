@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { sendTokamaEmail, sendTokamaSms } from "@/lib/tokamaNotifications";
 import { buildPaymentSms } from "@/lib/payments/paymentSms";
-import { buildPaymentEmail } from "@/lib/payments/paymentEmail";
+import { buildDepositEmail, buildPaymentEmail } from "@/lib/payments/paymentEmail";
 import { assertRealP24Credentials } from "@/lib/payments/p24";
 
 type PaymentProvider = "bank_transfer" | "p24";
@@ -152,6 +152,8 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
+    const isDeposit = amountCents < reservationTotalCents;
+    const depositPercent = Number(body?.deposit_percent);
     const publicCode = reservation.public_code || reservation.id;
     const baseUrl = getBaseUrl();
     const paymentPageUrl = `${baseUrl}/platnosc/${encodeURIComponent(publicCode)}`;
@@ -191,6 +193,9 @@ export async function POST(request: Request, context: RouteContext) {
       .update({
         status: "payment_sent",
         payment_method: provider,
+        ...(Number.isInteger(requestedAmountCents) && requestedAmountCents > 0
+          ? { online_due_cents: amountCents, arrival_due_cents: reservationTotalCents - amountCents }
+          : {}),
         payment_link_sent_at: paymentSentAt,
         approval_sms_sent_at: channel === "sms" ? paymentSentAt : reservation.approval_sms_sent_at,
       })
@@ -216,7 +221,13 @@ export async function POST(request: Request, context: RouteContext) {
     try {
       const amount=formatMoney(amountCents,reservation.currency||"PLN");
       if(channel === "sms") await sendTokamaSms({to:reservation.guest_phone,text:buildPaymentSms({locale:reservation.locale||"pl",publicCode,amount,paymentPageUrl})});
-      else { const email=buildPaymentEmail({locale:reservation.locale,guestName:reservation.guest_name,publicCode,checkin:reservation.checkin,checkout:reservation.checkout,amount,paymentPageUrl}); await sendTokamaEmail({to:reservation.guest_email,...email}); }
+      else {
+        const currency=reservation.currency||"PLN";
+        const email=isDeposit
+          ? buildDepositEmail({locale:reservation.locale,guestName:reservation.guest_name,publicCode,checkin:reservation.checkin,checkout:reservation.checkout,depositAmount:amount,totalAmount:formatMoney(reservationTotalCents,currency),remainingAmount:formatMoney(reservationTotalCents-amountCents,currency),percent:Number.isFinite(depositPercent)&&depositPercent>0?depositPercent:null,paymentPageUrl})
+          : buildPaymentEmail({locale:reservation.locale,guestName:reservation.guest_name,publicCode,checkin:reservation.checkin,checkout:reservation.checkout,amount,paymentPageUrl});
+        await sendTokamaEmail({to:reservation.guest_email,...email});
+      }
     } catch (notificationError) {
       await Promise.all([
         supabase

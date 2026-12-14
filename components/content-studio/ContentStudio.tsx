@@ -9,6 +9,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { blogArticles } from "@/app/blog/data";
 import { MEDIA_ACCEPT, validateMediaFile } from "@/lib/content-studio/media-upload";
 import { BLOCK_TYPES, createBlock, type BlockType, type StudioBlock } from "@/lib/content-studio/types";
+import { resolveDeposit, type DepositType } from "@/lib/payments/deposit";
 import { ArticlePresentation } from "./ArticlePresentation";
 import type { ArticleRendererMedia } from "./ArticleRenderer";
 import styles from "./ContentStudio.bilik.module.css";
@@ -554,6 +555,13 @@ function Stays({ data, hostApi, reload, notify }: { data: Record<string, Row[]>;
   const [refundOpen, setRefundOpen] = useState(false);
   const [refundPin, setRefundPin] = useState("");
   const [refunding, setRefunding] = useState(false);
+  const [depositType, setDepositType] = useState<DepositType>("full");
+  const [depositValue, setDepositValue] = useState("");
+  const [emailPreview, setEmailPreview] = useState<{ subject: string; html: string } | null>(null);
+  const [testEmailTo, setTestEmailTo] = useState("");
+  const [emailBusy, setEmailBusy] = useState(false);
+  useEffect(() => { setDepositType("full"); setDepositValue(""); setEmailPreview(null); }, [selected?.id]);
+  useEffect(() => { setEmailPreview(null); }, [depositType, depositValue]);
   const allReservations=data.reservations||[]; const today=new Date().toISOString().slice(0,10);
   const requested=allReservations.filter(item=>item.status==="requested");
   const current=allReservations.filter(item=>!["cancelled","rejected"].includes(item.status)&&item.checkin<=today&&item.checkout>=today);
@@ -579,6 +587,47 @@ function Stays({ data, hostApi, reload, notify }: { data: Record<string, Row[]>;
     } catch (error) { notify(error instanceof Error ? error.message : "Nie udało się zlecić zwrotu."); }
     finally { setRefunding(false); }
   }
+  const selectedTotal = Number(selected?.host_final_amount_cents || selected?.total_estimated_cents || 0);
+  let deposit: ReturnType<typeof resolveDeposit> | null = null; let depositError = "";
+  if (selected) { try { deposit = resolveDeposit({ totalCents: selectedTotal, type: depositType, value: depositValue }); } catch (error) { depositError = (error as Error).message; } }
+  const depositLabel = deposit && deposit.type !== "full" ? `zadatek ${money(deposit.onlineCents)}` : "";
+  function paymentBody(extra: Row) {
+    if (depositType === "full") return extra;
+    if (!deposit) return null;
+    return deposit.type === "full" ? extra : { ...extra, amount_cents: deposit.onlineCents, ...(deposit.percent ? { deposit_percent: deposit.percent } : {}) };
+  }
+  function approveBody() {
+    if (depositType === "full") return { payment_mode: "full" };
+    if (!deposit) return null;
+    return deposit.type === "full" ? { payment_mode: "full" } : { payment_mode: "custom", online_amount_cents: deposit.onlineCents, ...(deposit.percent ? { deposit_percent: deposit.percent } : {}) };
+  }
+  async function depositEmail(mode: "preview" | "test") {
+    if (!selected || !deposit || deposit.type === "full") return;
+    setEmailBusy(true);
+    try {
+      const result = await hostApi(`reservations/${selected.id}/deposit-email`, { method: "POST", body: JSON.stringify({ mode, to: testEmailTo, amount_cents: deposit.onlineCents, ...(deposit.percent ? { deposit_percent: deposit.percent } : {}) }) });
+      if (mode === "preview") setEmailPreview({ subject: result.subject, html: result.html });
+      else notify(`Testowy mail wysłany na ${result.sentTo}.`);
+    } catch (error) { notify((error as Error).message); }
+    finally { setEmailBusy(false); }
+  }
+  function sendWith(path: string, body: Row | null) { if (!body) { notify(depositError || "Sprawdź kwotę zadatku."); return; } void action(path, body); }
+  const depositPanel = <div className={styles.depositPanel}>
+    <div className={styles.depositHead}><p className={styles.eyebrow}>PŁATNOŚC ONLINE</p><div className={styles.depositModes}>{([["full","Całość"],["amount","Zadatek kwotowy"],["percent","Zadatek procentowy"]] as const).map(([value,label]) => <button type="button" key={value} className={depositType === value ? styles.active : ""} onClick={() => { setDepositType(value); setDepositValue(value === "percent" ? "30" : ""); }}>{label}</button>)}</div></div>
+    {depositType !== "full" ? <label className={styles.depositInput}><span>{depositType === "percent" ? "Procent wartości pobytu" : "Kwota zadatku"}</span><div><input autoFocus inputMode="decimal" value={depositValue} onChange={event => setDepositValue(event.target.value.replace(/[^\d.,]/g, ""))} placeholder={depositType === "percent" ? "30" : "500"} /><b>{depositType === "percent" ? "%" : "zł"}</b></div></label> : null}
+    {depositType === "percent" ? <div className={styles.depositPresets}>{[20,30,50].map(value => <button type="button" key={value} onClick={() => setDepositValue(String(value))}>{value}%</button>)}</div> : null}
+    <div className={styles.depositSummary}><span><small>Wartość pobytu</small><strong>{money(selectedTotal)}</strong></span><span><small>{depositType === "full" ? "Do zapłaty teraz" : "Zadatek teraz"}</small><strong>{deposit ? money(deposit.onlineCents) : "—"}</strong></span><span><small>Pozostało na miejscu</small><strong>{deposit ? money(deposit.remainingCents) : "—"}</strong></span></div>
+    {depositError && depositType !== "full" && depositValue ? <p className={styles.depositError}>{depositError}</p> : null}
+    {deposit && deposit.type !== "full" ? <>
+      <p className={styles.depositNote}>Gość dostanie e-mail z kwotą zadatku, linkiem do płatności i kwotą do zapłaty na miejscu.</p>
+      <div className={styles.depositEmailTools}>
+        <button type="button" disabled={emailBusy} onClick={() => emailPreview ? setEmailPreview(null) : void depositEmail("preview")}>{emailPreview ? "Ukryj podgląd maila" : "Podgląd maila"}</button>
+        <input type="email" value={testEmailTo} onChange={event => setTestEmailTo(event.target.value)} placeholder="adres do testu, np. ty@tokama.pl" />
+        <button type="button" disabled={emailBusy || !testEmailTo.includes("@")} onClick={() => void depositEmail("test")}>{emailBusy ? "Chwila…" : "Wyślij test"}</button>
+      </div>
+      {emailPreview ? <div className={styles.depositEmailPreview}><small>Temat: {emailPreview.subject}</small><iframe title="Podgląd maila z zadatkiem" srcDoc={emailPreview.html} sandbox="" /></div> : null}
+    </> : null}
+  </div>;
   const statusLabel: Record<string,string> = { requested:"Do akceptacji",approved:"Zaakceptowany",payment_sent:"Wysłano płatność",paid:"Opłacony",confirmed:"Potwierdzony",cancelled:"Anulowany",rejected:"Odrzucony" };
   const paymentLabel=(item:Row)=>({paid:"Zapłacono",sent:"Oczekiwanie na wpłatę",pending:"Brak wpłaty",failed:"Błąd płatności",cancelled:"Brak wpłaty",refund_pending:"Zwrot w toku",refunded:"Zwrócono"}[String(item.latest_payment?.status||item.payment_status||"pending")]||"Nieznany status");
   const reservationIdentity=(item:Row)=><span><small>{item.public_code}</small><strong>{item.guest_name}</strong>{item.individual_offer_id?<em className={styles.individualOfferBadge}>OFERTA INDYWIDUALNA · {item.individual_offer?.offer_number||"TOKAMA"}</em>:null}</span>;
@@ -600,9 +649,10 @@ function Stays({ data, hostApi, reload, notify }: { data: Record<string, Row[]>;
       {selected.individual_offer_id?<div className={styles.individualOfferNotice}><span>OFERTA INDYWIDUALNA</span><strong>{selected.individual_offer?.offer_number||"Oferta TOKAMA"} · {selected.individual_offer?.title||"Pobyt przygotowany indywidualnie"}</strong><p>Wybrany wariant: {(selected.individual_offer?.variants||[]).find((variant:Row)=>variant.id===selected.individual_offer_variant_id)?.label||selected.individual_offer_variant_id||"—"}</p></div>:null}
       <div className={styles.stayFacts}><span><small>Status rezerwacji</small><strong>{statusLabel[selected.status] || selected.status}</strong></span><span><small>Status płatności</small><strong>{paymentLabel(selected)}</strong></span><span><small>Termin</small><strong>{selected.checkin} — {selected.checkout}</strong></span><span><small>Goście</small><strong>{selected.adults} dor. · {selected.children || 0} dzieci</strong></span><span><small>Domki</small><strong>{selected.houses?.map((entry:Row) => entry.house?.code).filter(Boolean).join(", ") || selected.houses_count}</strong></span><span><small>Telefon</small><strong>{selected.guest_phone}</strong></span><span><small>E-mail</small><strong>{selected.guest_email}</strong></span><span><small>Pakiet</small><strong>{selected.package_name_at_booking || "Bez pakietu"}</strong></span><span><small>Razem</small><strong>{money(selected.host_final_amount_cents || selected.total_estimated_cents)}</strong></span></div>
       {selected.guest_message ? <div className={styles.guestMessage}><p className={styles.eyebrow}>WIADOMOŚĆ GOŚCIA</p><p>{selected.guest_message}</p></div> : null}
+      {["requested","approved","payment_sent"].includes(selected.status) ? depositPanel : null}
       <div className={styles.stayActions}>
-        {selected.status === "requested" ? <><button className={styles.primary} onClick={() => void action("approve", { payment_mode: "full" })}>Akceptuj i wyślij P24 e-mailem</button><button onClick={() => void action("reject", { reason: "other" })}>Odrzuć</button></> : null}
-        {["approved","payment_sent"].includes(selected.status) ? <><button className={styles.primary} onClick={() => void action("create-payment-link", { provider: "p24", channel:"email" })}>Wyślij P24 e-mailem</button><button onClick={() => void action("create-payment-link", { provider: "p24", channel:"sms" })}>Wyślij P24 SMS-em</button><button onClick={() => void action("create-payment-link", { provider: "bank_transfer", channel:"email" })}>Wyślij przelew e-mailem</button><button onClick={() => void action("create-payment-link", { provider: "bank_transfer", channel:"sms" })}>Wyślij przelew SMS-em</button></> : null}
+        {selected.status === "requested" ? <><button className={styles.primary} disabled={depositType !== "full" && !deposit} onClick={() => sendWith("approve", approveBody())}>{depositLabel ? `Akceptuj i wyślij ${depositLabel} e-mailem` : "Akceptuj i wyślij P24 e-mailem"}</button><button onClick={() => void action("reject", { reason: "other" })}>Odrzuć</button></> : null}
+        {["approved","payment_sent"].includes(selected.status) ? <><button className={styles.primary} disabled={depositType !== "full" && !deposit} onClick={() => sendWith("create-payment-link", paymentBody({ provider: "p24", channel:"email" }))}>{depositLabel ? `Wyślij ${depositLabel} (P24) e-mailem` : "Wyślij P24 e-mailem"}</button><button disabled={depositType !== "full" && !deposit} onClick={() => sendWith("create-payment-link", paymentBody({ provider: "p24", channel:"sms" }))}>Wyślij P24 SMS-em</button><button disabled={depositType !== "full" && !deposit} onClick={() => sendWith("create-payment-link", paymentBody({ provider: "bank_transfer", channel:"email" }))}>Wyślij przelew e-mailem</button><button disabled={depositType !== "full" && !deposit} onClick={() => sendWith("create-payment-link", paymentBody({ provider: "bank_transfer", channel:"sms" }))}>Wyślij przelew SMS-em</button></> : null}
         {!["paid","cancelled","rejected"].includes(selected.status) ? <button onClick={() => void action("mark-paid")}>Oznacz jako opłacony</button> : null}
         {!["cancelled","rejected"].includes(selected.status) ? <button className={styles.danger} onClick={() => void action("cancel")}>Anuluj pobyt</button> : null}
         {selected.payment_status === "paid" && selected.payment_method === "p24" ? <button className={styles.refundButton} onClick={()=>setRefundOpen(true)}>Zwróć pieniądze za pobyt</button> : null}

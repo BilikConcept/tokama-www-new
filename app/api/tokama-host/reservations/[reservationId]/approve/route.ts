@@ -3,7 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { resolvePaymentSplit } from "@/lib/payments/p24-demo";
 import { TOKAMA_GLOBAL_GATE_CODE } from "@/lib/tokama/gateCode";
 import { sendTokamaEmail } from "@/lib/tokamaNotifications";
-import { buildPaymentEmail } from "@/lib/payments/paymentEmail";
+import { buildDepositEmail, buildPaymentEmail } from "@/lib/payments/paymentEmail";
 import { assertRealP24Credentials } from "@/lib/payments/p24";
 
 type RouteContext = {
@@ -157,7 +157,11 @@ export async function POST(request: Request, context: RouteContext) {
       if(paymentError||!paymentRequest) throw paymentError||new Error("Payment request save failed.");
       const {data:paymentReservation,error:paymentUpdateError}=await supabase.from("tokama_reservations").update({status:"payment_sent",payment_method:"p24",payment_link_sent_at:now,updated_at:now}).eq("id",reservation.id).select("*").single();
       if(paymentUpdateError||!paymentReservation) throw paymentUpdateError||new Error("Reservation payment update failed.");
-      const email=buildPaymentEmail({locale:reservation.locale,guestName:reservation.guest_name,publicCode,checkin:reservation.checkin,checkout:reservation.checkout,amount:formatMoney(paymentSplit.onlineDueCents,reservation.currency||"PLN"),paymentPageUrl});
+      const currency=reservation.currency||"PLN";
+      const depositPercent=Number(body?.deposit_percent);
+      const email=paymentSplit.arrivalDueCents>0
+        ? buildDepositEmail({locale:reservation.locale,guestName:reservation.guest_name,publicCode,checkin:reservation.checkin,checkout:reservation.checkout,depositAmount:formatMoney(paymentSplit.onlineDueCents,currency),totalAmount:formatMoney(totalCents,currency),remainingAmount:formatMoney(paymentSplit.arrivalDueCents,currency),percent:Number.isFinite(depositPercent)&&depositPercent>0?depositPercent:null,paymentPageUrl})
+        : buildPaymentEmail({locale:reservation.locale,guestName:reservation.guest_name,publicCode,checkin:reservation.checkin,checkout:reservation.checkout,amount:formatMoney(paymentSplit.onlineDueCents,currency),paymentPageUrl});
       await sendTokamaEmail({to:reservation.guest_email,...email});
       return NextResponse.json({ok:true,reservation:paymentReservation,paymentRequest,paymentPageUrl,notificationChannel:"email",paymentMode:paymentSplit.paymentMode,onlineDueCents:paymentSplit.onlineDueCents,arrivalDueCents:paymentSplit.arrivalDueCents});
     } catch (paymentError) {
