@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TokamaHome } from "@/components/tokama-home/TokamaHome";
-import { getActivePackages, getHomepageArticle } from "@/lib/content-studio/public";
+import { getActivePackages, pickHomePackages, getHomepageArticle } from "@/lib/content-studio/public";
 import { blogArticles } from "@/app/blog/data";
 
 export const revalidate = 60;
@@ -53,11 +53,17 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [packages, studioArticle] = await Promise.all([getActivePackages(), getHomepageArticle()]);
+  const [packages, studioArticle] = process.env.NODE_ENV === "development" && process.env.TOKAMA_VISUAL_PREVIEW === "1"
+    ? [[], null] as const
+    : await Promise.all([getActivePackages(), getHomepageArticle()]);
   const fallbackArticle = blogArticles[0];
-  return <TokamaHome locale="pl" packages={packages.slice(0, 4).map(item => ({
+  // Local visual preview only (no database): show a sample Christmas package so the section can be reviewed.
+  const previewPackages = process.env.NODE_ENV === "development" && process.env.TOKAMA_VISUAL_PREVIEW === "1"
+    ? [{ id: "preview-christmas", slug: "s", name: "Święta w TOKAMA", eyebrow: "Christmas at TOKAMA", shortDescription: "Długie poranki, czas przy wspólnym stole i święta we własnym rytmie.", priceCents: null, currency: "PLN", heroUrl: null, heroKind: null, heroAlt: "Domek TOKAMA zimą" }]
+    : null;
+  return <TokamaHome locale="pl" packages={previewPackages ?? pickHomePackages(packages).map(item => ({
     id: item.id, slug: item.slug, name: item.name, eyebrow: item.eyebrow,
-    shortDescription: item.short_description, priceCents: item.package_price_cents,
+    shortDescription: item.short_description, priceCents: item.package_price_cents, regularPriceCents: item.regular_price_cents,
     currency: item.currency, heroUrl: item.hero?.public_url || null,
     heroKind: item.hero?.kind || null, heroAlt: item.hero?.alt_text || item.name,
   }))} latestArticle={studioArticle ? {

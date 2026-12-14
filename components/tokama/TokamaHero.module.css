@@ -61,10 +61,10 @@
 .menuButton {
   color: inherit;
   text-decoration: none;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .nav a {
@@ -182,16 +182,16 @@
 
 .eyebrow {
   margin: 0 0 20px;
-  font-size: 11px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.005em;
+  text-transform: none;
   opacity: 0.86;
 }
 
 .content h1 {
   max-width: 780px;
   margin: 0;
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(52px, 7.5vw, 118px);
   line-height: 0.94;
   letter-spacing: -0.058em;
@@ -220,10 +220,10 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.2;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   opacity: 0.9;
 }
 
@@ -253,9 +253,9 @@
   color: #fff;
   border-radius: 999px;
   text-decoration: none;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.005em;
+  text-transform: none;
   transition:
     transform 300ms ease,
     background-color 300ms ease,
@@ -291,9 +291,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.005em;
+  text-transform: none;
   opacity: 0.76;
 }
 
@@ -370,7 +370,7 @@
   .mobileMenu nav a {
     color: inherit;
     text-decoration: none;
-    font-family: var(--font-serif), Georgia, serif;
+    font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
     font-size: clamp(42px, 12vw, 64px);
     line-height: 0.95;
     letter-spacing: -0.055em;
@@ -388,9 +388,9 @@
     background: #111;
     border-radius: 999px;
     text-decoration: none;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    text-transform: none;
   }
 
   .content {
@@ -497,10 +497,10 @@
 .bookingField label {
   margin-bottom: 8px;
   color: rgba(0, 0, 0, 0.52);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .bookingField input {
@@ -554,9 +554,9 @@
   border: 1px solid #000000;
   border-radius: 999px;
   cursor: pointer;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.005em;
+  text-transform: none;
   transition:
     background-color 300ms ease,
     color 300ms ease,
@@ -907,3 +907,8 @@
     mix-blend-mode: normal;
   }
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.bookButton,.bookingSubmit,.menuButton,.mobileBook,.primaryCta,.secondaryCta{border-radius:999px}
+.fallbackImage,.media{border-radius:var(--tk-radius,16px)}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}

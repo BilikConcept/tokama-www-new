@@ -60,7 +60,7 @@ async function verifyHost(request: Request, supabase: ReturnType<typeof getSupab
     .eq("id", user.id)
     .single();
 
-  if (profileError || !profile?.is_active) {
+  if (profileError || !profile?.is_active || profile?.role === "housekeeper") {
     return { ok: false as const, response: NextResponse.json({ ok: false, message: "No active HOSTapp profile." }, { status: 403 }) };
   }
 

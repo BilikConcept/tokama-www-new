@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { sendTokamaSms } from "@/lib/tokamaNotifications";
+import { sendTokamaEmail } from "@/lib/tokamaNotifications";
+import { buildCancellationEmail } from "@/lib/tokama/emails/guestJourney";
 
 type RouteContext = {
   params: Promise<{
@@ -13,23 +14,6 @@ function formatDate(value: string) {
   return `${day}.${month}.${year}`;
 }
 
-function buildCancellationSms(input: {
-  locale: "pl" | "en";
-  checkin: string;
-  checkout: string;
-}) {
-  if (input.locale === "en") {
-    return `Your stay has been cancelled.
-
-Dates: ${formatDate(input.checkin)} - ${formatDate(input.checkout)}
-If you have any questions, please contact the host.`;
-  }
-
-  return `Twój pobyt został anulowany.
-
-Termin: ${formatDate(input.checkin)} - ${formatDate(input.checkout)}
-W razie pytań skontaktuj się z hostem.`;
-}
 
 export async function POST(request: Request, context: RouteContext) {
   try {
@@ -65,7 +49,7 @@ export async function POST(request: Request, context: RouteContext) {
       .eq("id", user.id)
       .single();
 
-    if (profileError || !profile?.is_active) {
+    if (profileError || !profile?.is_active || profile?.role === "housekeeper") {
       return NextResponse.json(
         { ok: false, message: "No active HOSTapp profile." },
         { status: 403 }
@@ -75,7 +59,7 @@ export async function POST(request: Request, context: RouteContext) {
     const { data: reservation, error: reservationError } = await supabase
       .from("tokama_reservations")
       .select(
-        "id, status, locale, checkin, checkout, guest_phone, cancellation_sms_sent_at"
+        "id, status, locale, checkin, checkout, guest_phone, cancellation_sms_sent_at, guest_email, guest_name, public_code"
       )
       .eq("id", reservationId)
       .single();
@@ -101,25 +85,26 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    if (!reservation.guest_phone) {
-      return NextResponse.json(
-        { ok: false, message: "Guest phone number is missing." },
-        { status: 400 }
-      );
-    }
-
     let cancellationSmsSentAt = reservation.cancellation_sms_sent_at;
 
     if (!cancellationSmsSentAt) {
-      await sendTokamaSms({
-        to: reservation.guest_phone,
-        text: buildCancellationSms({
-          locale: reservation.locale || "pl",
-          checkin: reservation.checkin,
-          checkout: reservation.checkout,
-        }),
-      });
-
+      // Redesign 2026-11: SMS removed — the guest is notified by e-mail only (once).
+      if (reservation.guest_email) {
+        try {
+          await sendTokamaEmail({
+            to: reservation.guest_email,
+            ...buildCancellationEmail({
+              locale: reservation.locale === "en" ? "en" : "pl",
+              guestName: reservation.guest_name,
+              publicCode: reservation.public_code,
+              checkin: reservation.checkin,
+              checkout: reservation.checkout,
+            }),
+          });
+        } catch (emailError) {
+          console.error("[tokama] cancellation e-mail failed", emailError instanceof Error ? emailError.message : emailError);
+        }
+      }
       cancellationSmsSentAt = new Date().toISOString();
     }
 

@@ -2,7 +2,7 @@
 .banner { display: grid; grid-template-columns: minmax(0,1fr) 190px; gap: 34px; width: min(100%,720px); max-height: calc(100vh - 40px); overflow: auto; padding: 28px; border: 1px solid #111; color: #111; background: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.18); }
 .copy { min-width: 0; }
 .eyebrow { display: block; margin-bottom: 12px; color: rgba(0,0,0,.5); font-size: 9px; font-weight: 700; letter-spacing: .18em; }
-.copy > strong { display: block; font-family: Georgia,serif; font-size: 28px; font-weight: 400; letter-spacing: -.04em; }
+.copy > strong { display: block; font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif; font-size: 28px; font-weight: 400; letter-spacing: -.04em; }
 .copy > p { margin: 12px 0 0; color: rgba(0,0,0,.68); font-size: 13px; line-height: 1.55; }
 .links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
 .links a { padding-bottom: 2px; border-bottom: 1px solid currentColor; color: inherit; font-size: 11px; text-decoration: none; }
@@ -16,7 +16,93 @@
 .preference div { display: grid; gap: 5px; }
 .preference b { font-size: 12px; }
 .preference small { color: rgba(0,0,0,.6); font-size: 11px; line-height: 1.4; }
-.preference > span { flex: 0 0 auto; color: rgba(0,0,0,.5); font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.preference > span { flex: 0 0 auto; color: rgba(0,0,0,.5); font-size: 12px; font-weight: 400; letter-spacing: 0.005em; text-transform: none; }
 .preference input { width: 38px; height: 20px; accent-color: #111; cursor: pointer; }
 @media (max-width:620px) { .backdrop { align-items: end; padding: 10px; } .banner { grid-template-columns: 1fr; gap: 22px; width: 100%; max-height: calc(100vh - 20px); padding: 22px 18px; } .copy > strong { font-size: 25px; } }
 @media (prefers-reduced-motion:reduce) { .backdrop { backdrop-filter: none; } }
+
+/* ===== Redesign 2026-11 (mmhairshop look) ===== */
+.banner { border:1px solid #ececec; border-radius:20px; box-shadow:0 24px 70px rgba(0,0,0,.14); }
+.eyebrow, .preference > span { font-size:12px; font-weight:400; letter-spacing:0; text-transform:none; color:#8a8a8a; }
+.copy > strong { font-weight:300; letter-spacing:-.035em; }
+.actions button { border-radius:999px; font-size:13px; font-weight:400; border-color:#d8d8d8; }
+.primary { border-color:#1f1f1f !important; }
+.secondary:hover { color:#1f1f1f; background:#f3f3f3; }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.primary,.secondary{border-radius:999px}
+.banner{border-radius:var(--tk-radius,16px)}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}
+
+/* Cookie banner: rises from the bottom, sinks back on choice */
+.backdrop { animation:tkCkFade .4s ease both; }
+.banner { animation:tkCkRise .55s cubic-bezier(.2,.8,.2,1) .05s both; }
+.backdrop[data-closing] { animation:tkCkFadeOut .38s ease both; pointer-events:none; }
+.backdrop[data-closing] .banner { animation:tkCkSink .34s cubic-bezier(.4,0,.2,1) both; }
+@keyframes tkCkFade { from { opacity:0; } to { opacity:1; } }
+@keyframes tkCkFadeOut { to { opacity:0; } }
+@keyframes tkCkRise { from { opacity:0; transform:translateY(40px) scale(.98); } to { opacity:1; transform:none; } }
+@keyframes tkCkSink { to { opacity:0; transform:translateY(30px) scale(.98); } }
+@media (prefers-reduced-motion:reduce) { .backdrop, .banner { animation:none !important; } }
+
+/* ===== Cookie card v2 (redesign 2026-11): calm bottom card, equal buttons, real switches ===== */
+html[data-tk-intro="on"] .backdrop { display: none; } /* wait for the intro to finish */
+.backdrop { align-items: end; padding: 24px; background: linear-gradient(0deg, rgba(10,10,10,.32), rgba(10,10,10,.08)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.banner { grid-template-columns: 1fr; gap: 20px; width: min(100%, 600px); padding: 28px; border: 1px solid #ececea; border-radius: 26px; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.18); }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; margin-bottom: 14px; padding: 0 12px; border: 1px solid #e2e2e0; border-radius: 999px; color: #5f5f5f; font-size: 12.5px; letter-spacing: .01em; }
+.eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #1f1f1f; }
+.copy > strong { font-size: clamp(26px, 3vw, 32px); line-height: 1.1; }
+.copy > p { max-width: 50ch; margin-top: 10px; color: #5f5f5f; font-size: 14.5px; line-height: 1.6; }
+.links { gap: 8px; margin-top: 14px; }
+.links a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: #f4f4f2; color: #3d3d3d; font-size: 12.5px; transition: background .2s; }
+.links a:hover { background: #e9e9e7; }
+.actions { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 8px; }
+.actions button { min-height: 50px; padding: 0 12px; border: 1px solid #dcdcda; border-radius: 999px; font-size: 14px; font-weight: 400; transition: background .2s, color .2s, transform .35s cubic-bezier(.16,1,.3,1); }
+.actions button:hover { transform: translateY(-1px); }
+.primary { background: #1f1f1f; color: #fff; }
+.primary:hover { background: #000; color: #fff; }
+.secondary { background: #fff; color: #1f1f1f; }
+.secondary:hover { background: #f3f3f1; color: #1f1f1f; }
+.preferences { gap: 8px; margin-top: 18px; border: 0; animation: tkCkRise .45s cubic-bezier(.16,1,.3,1) both; }
+.preference { padding: 14px 16px; border: 0; border-radius: 16px; background: #f6f6f4; cursor: pointer; }
+.preference div { gap: 3px; }
+.preference b { font-size: 14px; font-weight: 500; }
+.preference small { color: #6a6a6a; font-size: 12.5px; line-height: 1.45; }
+.preference > span { padding: 4px 10px; border-radius: 999px; background: #fff; color: #5f5f5f; font-size: 12px; }
+.preference input { appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 auto; width: 46px; height: 28px; margin: 0; border-radius: 999px; background: #d9d9d6; cursor: pointer; transition: background .25s; }
+.preference input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.18); transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.preference input:checked { background: #1f1f1f; }
+.preference input:checked::after { transform: translateX(18px); }
+.preference input:focus-visible { outline: 2px solid #1f1f1f; outline-offset: 2px; }
+@media (max-width: 620px) {
+  .backdrop { padding: 10px; }
+  .banner { gap: 16px; padding: 20px 18px 18px; border-radius: 22px; }
+  .actions { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .actions .primary { grid-column: 1 / -1; order: -1; }
+  .copy > p { font-size: 14px; }
+}
+
+/* Smoother motion (v2): longer, softer ease-out, gentle blur-in; closing mirrors it */
+.backdrop { animation: tkCkFade2 .8s cubic-bezier(.22,1,.36,1) both; }
+.banner { animation: tkCkRise2 1s cubic-bezier(.22,1,.36,1) .12s both; will-change: transform, opacity, filter; }
+.backdrop[data-closing] { animation: tkCkFadeOut2 .55s cubic-bezier(.4,0,.2,1) both; }
+.backdrop[data-closing] .banner { animation: tkCkSink2 .5s cubic-bezier(.4,0,.2,1) both; }
+.preferences { animation: tkCkOpen .6s cubic-bezier(.22,1,.36,1) both; }
+@keyframes tkCkFade2 { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; } }
+@keyframes tkCkFadeOut2 { to { opacity: 0; } }
+@keyframes tkCkRise2 { from { opacity: 0; transform: translate3d(0, 56px, 0) scale(.97); filter: blur(6px); } 60% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes tkCkSink2 { to { opacity: 0; transform: translate3d(0, 36px, 0) scale(.98); filter: blur(4px); } }
+@keyframes tkCkOpen { from { opacity: 0; transform: translateY(-6px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .backdrop, .banner, .preferences { animation: none !important; filter: none; } }
+
+/* Smoothness pass: the blur layer is static; only opacity and transform are animated */
+.backdrop { animation: tkCkFade3 .7s cubic-bezier(.22,1,.36,1) both; }
+.banner { animation: tkCkRise3 .9s cubic-bezier(.22,1,.36,1) .08s both; will-change: transform, opacity; filter: none; backface-visibility: hidden; }
+.backdrop[data-closing] { animation: tkCkFadeOut2 .5s cubic-bezier(.4,0,.2,1) both; }
+.backdrop[data-closing] .banner { animation: tkCkSink3 .45s cubic-bezier(.4,0,.2,1) both; }
+.preferences { animation: tkCkOpen3 .5s cubic-bezier(.22,1,.36,1) both; }
+@keyframes tkCkFade3 { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tkCkRise3 { from { opacity: 0; transform: translate3d(0, 48px, 0) scale(.98); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes tkCkSink3 { to { opacity: 0; transform: translate3d(0, 32px, 0) scale(.985); } }
+@keyframes tkCkOpen3 { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .backdrop, .banner, .preferences { animation: none !important; } }

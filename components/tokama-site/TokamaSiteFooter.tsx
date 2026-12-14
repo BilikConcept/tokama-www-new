@@ -1,8 +1,11 @@
 "use client";
 
+import { TokamaSignup } from "./TokamaSignup";
 import Image from "next/image";
 import Link from "next/link";
+import { TokamaArrow } from "./TokamaArrow";
 import { OPEN_COOKIE_SETTINGS_EVENT } from "./TokamaCookieBanner";
+import { TokamaSocialLinks } from "./TokamaSocialLinks";
 import styles from "./TokamaSiteFooter.module.css";
 
 type Locale = "pl" | "en";
@@ -56,7 +59,7 @@ export function TokamaSiteFooter({ locale }: { locale: Locale }) {
         <p className={styles.description}>{t.description}</p>
         <Link className={styles.bookingLink} href={bookingHref}>
           <span>{t.booking}</span>
-          <span aria-hidden="true">↗</span>
+          <TokamaArrow />
         </Link>
       </section>
 
@@ -72,6 +75,7 @@ export function TokamaSiteFooter({ locale }: { locale: Locale }) {
           <Link href={locale === "pl" ? "/domki" : "/en/cottages"}>{locale === "pl" ? "Domki" : "Cottages"}</Link>
           <Link href={locale === "pl" ? "/relaks" : "/en/relax"}>{locale === "pl" ? "Relaks" : "Relax"}</Link>
           <Link href={locale === "pl" ? "/eventy" : "/en/events"}>{locale === "pl" ? "Eventy" : "Events"}</Link>
+          <Link href="/pakiety">{locale === "pl" ? "Pakiety" : "Packages"}</Link>
           <Link href="/blog">Journal</Link>
           <Link href="/galeria">{locale === "pl" ? "Galeria" : "Gallery"}</Link>
         </nav>
@@ -95,6 +99,11 @@ export function TokamaSiteFooter({ locale }: { locale: Locale }) {
         </nav>
       </div>
 
+<section className={styles.newsletter} aria-labelledby="tokama-newsletter">
+        <h2 id="tokama-newsletter">{locale === "pl" ? "Listy z TOKAMA" : "Letters from TOKAMA"}</h2>
+        <TokamaSignup purpose="newsletter" locale={locale} />
+      </section>
+      <nav className={styles.socialLinks} aria-label={locale === "pl" ? "Media społecznościowe" : "Social media"}><p>{locale === "pl" ? "Bądź bliżej TOKAMY" : "Stay close to TOKAMA"}</p><div><TokamaSocialLinks /></div></nav>
       <div className={styles.paymentRow}>
         <p>{t.payments}</p>
         <div className={styles.paymentMarks}>

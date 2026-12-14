@@ -1,6 +1,8 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { usePresence } from "@/components/system/usePresence";
+import { isRangeAvailable } from "@/lib/tokama/rangeAvailability";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -209,6 +211,15 @@ function formatDate(value: string) {
   return `${day}.${month}.${year}`;
 }
 
+function packageWeekdaysLabel(days: number[] | null | undefined, locale: Locale) {
+  const list = (days || []).filter((day) => day >= 1 && day <= 7).sort((a, b) => a - b);
+  const short = locale === "pl" ? ["pn", "wt", "śr", "cz", "pt", "sb", "nd"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  if (!list.length || list.length === 7) return locale === "pl" ? "przyjazd każdego dnia" : "arrival any day";
+  const contiguous = list.every((day, index) => index === 0 || day === list[index - 1] + 1);
+  const label = contiguous && list.length > 2 ? `${short[list[0] - 1]}–${short[list[list.length - 1] - 1]}` : list.map((day) => short[day - 1]).join(", ");
+  return (locale === "pl" ? "przyjazd: " : "arrival: ") + label;
+}
+
 function polishNightLabel(nights: number) {
   if (nights === 1) return "noc";
   if (nights >= 2 && nights <= 4) return "noce";
@@ -231,6 +242,8 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
     { checkin: string; checkout: string }[]
   >([]);
   const [availabilityModalOpen, setAvailabilityModalOpen] = useState(false);
+  const [bookingDataReady, setBookingDataReady] = useState(false);
+  const availabilityPresence = usePresence(availabilityModalOpen, 340);
   const [submittedReservationCode, setSubmittedReservationCode] = useState<string | null>(null);
 
   const [checkin, setCheckin] = useState(params.get("checkin") || "");
@@ -256,7 +269,9 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
   const [discountError, setDiscountError] = useState<string | null>(null);
   const [appliedDiscount, setAppliedDiscount] = useState<{
     code: string;
+    discountType: "percent" | "amount";
     discountPercent: number;
+    discountAmountCents: number;
   } | null>(null);
 
   useEffect(() => {
@@ -292,9 +307,10 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
         const heatData = await heatResponse.json();
         setDateSignals(Object.fromEntries((heatData.signals || []).map((signal: { date: string; level: "calm" | "popular" | "hot"; available_houses: number; price_cents: number }) => [signal.date, signal])));
       }
+      setBookingDataReady(true);
     }
 
-    void loadBookingData();
+    void loadBookingData().catch(() => setBookingDataReady(true));
   }, [packageSlug]);
 
   useEffect(() => {
@@ -327,11 +343,10 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
 
   const discountCents = useMemo(
     () =>
-      calculateDiscountCents(
-        stayPrice,
-        appliedDiscount?.discountPercent || 0
-      ),
-    [stayPrice, appliedDiscount?.discountPercent]
+      appliedDiscount?.discountType === "amount"
+        ? Math.min(stayPrice, appliedDiscount.discountAmountCents)
+        : calculateDiscountCents(stayPrice, appliedDiscount?.discountPercent || 0),
+    [stayPrice, appliedDiscount]
   );
   const total = Math.max(0, stayPrice - discountCents);
   const effectiveMinNights = Math.max(settings.min_nights, selectedPackage?.min_nights || 1);
@@ -342,7 +357,10 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
   const packageDateMismatch = Boolean(
     selectedPackage && checkin && checkout && !validatePackageStay(checkin, checkout, selectedPackage)
   );
-  const tooManyGuests = housesNeeded > settings.houses_total;
+  // Package guest cap from the admin editor ("Maksymalna liczba gości").
+  const packageGuestLimit = selectedPackage?.max_guests && selectedPackage.max_guests > 0 ? selectedPackage.max_guests : null;
+  const overPackageGuests = Boolean(packageGuestLimit && adults + children > packageGuestLimit);
+  const tooManyGuests = housesNeeded > settings.houses_total || overPackageGuests;
   const maxAdults = settings.houses_total * settings.max_adults_per_house;
 
   function decreaseAdults() {
@@ -359,6 +377,7 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
       const currentValue = getFiniteNumber(value, 1);
       const limit = getFiniteNumber(maxAdults, 21);
 
+      if (packageGuestLimit && currentValue + 1 + children > packageGuestLimit) return currentValue;
       return clampNumber(currentValue + 1, 1, limit);
     });
   }
@@ -375,12 +394,79 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
     setChildren((value) => {
       const currentValue = getFiniteNumber(value, 0);
 
+      if (packageGuestLimit && adults + currentValue + 1 > packageGuestLimit) return currentValue;
       return clampNumber(currentValue + 1, 0, 30);
     });
   }
 
   const safeAdults = Number.isFinite(adults) ? adults : 1;
   const safeChildren = Number.isFinite(children) ? children : 0;
+
+  // Redesign 2026-11: the form is shown one step at a time so it fits one screen.
+  // Every block stays rendered (same copy, same fields); inactive steps are only hidden.
+  const [step, setStep] = useState(0);
+  const [acceptedFlash, setAcceptedFlash] = useState<{ step: number; key: number } | null>(null);
+  const [leavingStep, setLeavingStep] = useState<number | null>(null);
+  const flashCounter = useRef(0);
+  const [stepDirection, setStepDirection] = useState<"forward" | "back">("forward");
+  const stepTitles = [t.dates, t.guests, t.details, locale === "pl" ? "Warunki rezerwacji" : "Booking conditions"];
+  const stepNav = {
+    back: locale === "pl" ? "Wstecz" : "Back",
+    next: locale === "pl" ? "Dalej" : "Next",
+    of: locale === "pl" ? "z" : "of",
+    step: locale === "pl" ? "Krok" : "Step",
+    accepted: locale === "pl" ? "Zaakceptowano" : "Accepted",
+  };
+  const canLeaveDates = Boolean(checkin && checkout) && !isBelowMinNights && !packageDateMismatch && !packageDurationMismatch;
+  function goToStep(target: number, from?: HTMLElement | null) {
+    if (target > step && from) {
+      const fields = Array.from(from.closest("[data-booking-step]")?.querySelectorAll<HTMLInputElement>("input, select, textarea") || []);
+      for (const field of fields) if (!field.reportValidity()) return;
+    }
+    if (target > step) {
+      flashCounter.current += 1;
+      const key = flashCounter.current;
+      setAcceptedFlash({ step, key });
+      window.setTimeout(() => setAcceptedFlash((current) => (current?.key === key ? null : current)), 1800);
+    }
+    const next = Math.max(0, Math.min(stepTitles.length - 1, target));
+    if (next === step || leavingStep !== null) return;
+    setStepDirection(next > step ? "forward" : "back");
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { setStep(next); return; }
+    setLeavingStep(step);
+    window.setTimeout(() => { setLeavingStep(null); setStep(next); }, 290);
+  }
+  // Coming from the home-page planner (?krok=goscie): once availability is known and the dates are free,
+  // open straight on the "Goście" step.
+  const wantsGuestsStep = params.get("krok") === "goscie";
+  const autoAdvanced = useRef(false);
+  useEffect(() => {
+    if (!wantsGuestsStep || autoAdvanced.current || !bookingDataReady || step !== 0) return;
+    if (!canLeaveDates || individualOffer) return;
+    if (isRangeAvailable(dateSignals, checkin, checkout, housesNeeded) === false) { autoAdvanced.current = true; return; }
+    const id = window.setTimeout(() => {
+      autoAdvanced.current = true;
+      setStepDirection("forward");
+      setStep(1);
+      const key = (flashCounter.current += 1);
+      setAcceptedFlash({ step: 0, key });
+      window.setTimeout(() => setAcceptedFlash((current) => (current?.key === key ? null : current)), 1800);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [wantsGuestsStep, bookingDataReady, step, canLeaveDates, individualOffer, dateSignals, checkin, checkout, housesNeeded]);
+
+  const stepClass = (index: number) => `${styles.step} ${step === index ? styles.stepActive : ""} ${leavingStep === index ? styles.stepLeaving : ""} ${index < step ? styles.stepDone : ""}`;
+  const stepFooter = (index: number, nextDisabled = false) => (
+    <div className={styles.stepFooter}>
+      {index > 0 ? (
+        <button type="button" className={styles.stepBack} onClick={() => goToStep(index - 1)}>← {stepNav.back}</button>
+      ) : <span />}
+      {index < stepTitles.length - 1 ? (
+        <button type="button" className={styles.stepNext} disabled={nextDisabled} onClick={(event) => goToStep(index + 1, event.currentTarget)}>{stepNav.next} →</button>
+      ) : null}
+    </div>
+  );
 
   async function handleApplyDiscount() {
     const normalizedCode = normalizeDiscountCode(discountCode);
@@ -401,7 +487,7 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
       const response = await fetch("/api/tokama-booking/discount-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: normalizedCode, checkin }),
+        body: JSON.stringify({ code: normalizedCode, checkin, locale }),
       });
       const result = await response.json().catch(() => null);
 
@@ -415,7 +501,9 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
       setDiscountCode(result.discount.code);
       setAppliedDiscount({
         code: result.discount.code,
-        discountPercent: Number(result.discount.discountPercent),
+        discountType: result.discount.discountType === "amount" ? "amount" : "percent",
+        discountPercent: Number(result.discount.discountPercent || 0),
+        discountAmountCents: Number(result.discount.discountAmountCents || 0),
       });
       setDiscountStatus("applied");
     } catch {
@@ -583,7 +671,17 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
   }
 
   if (submitStatus === "loading") {
-    return <main className={styles.page}><section className={`${styles.successScreen} ${styles.sendingScreen}`}><div className={styles.sendingCard}><div className={styles.sendingPulse} aria-hidden="true"><span /></div><p className={styles.successKicker}>{locale === "en" ? "TOKAMA · BOOKING" : "TOKAMA · REZERWACJA"}</p><h1 className={styles.successTitle}>{locale === "en" ? "We are sending your request." : "Wysyłamy Twoją prośbę."}</h1><p className={styles.successText}>{locale === "en" ? "Please wait a moment — we are securing the selected dates." : "Jeszcze moment — zabezpieczamy wybrany termin."}</p></div></section></main>;
+    return <main className={styles.page}><section className={styles.sendingIntro} role="status" aria-live="polite">
+      <div className={styles.sendingIntroFilm} aria-hidden="true"><video src="/desktop/main-hero.mp4" autoPlay muted loop playsInline preload="auto" /></div>
+      <div className={styles.sendingIntroVeil} aria-hidden="true" />
+      <div className={styles.sendingIntroCenter}>
+        <span className={styles.sendingIntroLogo} aria-hidden="true" />
+        <span className={styles.sendingIntroLine} aria-hidden="true"><i /></span>
+        <p className={styles.sendingIntroKicker}>{locale === "en" ? "TOKAMA · BOOKING" : "TOKAMA · REZERWACJA"}</p>
+        <h1 className={styles.sendingIntroTitle}><span><b>{locale === "en" ? "We are sending your request." : "Wysyłamy Twoją prośbę."}</b></span></h1>
+        <p className={styles.sendingIntroText}>{locale === "en" ? "Please wait a moment — we are securing the selected dates." : "Jeszcze moment — zabezpieczamy wybrany termin."}</p>
+      </div>
+    </section></main>;
   }
 
   return (
@@ -593,6 +691,25 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
           <p className={styles.kicker}>{t.kicker}</p>
           <h1>{t.title}</h1>
           <p className={styles.intro}>{t.intro}</p>
+          {selectedPackage ? (
+            <div className={styles.packageNotice} data-package-card>
+              <span>{selectedPackage.eyebrow || "PAKIET TOKAMA"}</span>
+              <strong>{selectedPackage.name}</strong>
+              <ul className={styles.packageFacts}>
+                <li>{selectedPackage.min_nights} {locale === "pl" ? polishNightLabel(selectedPackage.min_nights) : selectedPackage.min_nights === 1 ? "night" : "nights"}</li>
+                <li>{packageWeekdaysLabel(selectedPackage.weekdays, locale)}</li>
+                {selectedPackage.valid_from || selectedPackage.valid_to ? <li>{selectedPackage.valid_from ? formatDate(selectedPackage.valid_from) : "…"} — {selectedPackage.valid_to ? formatDate(selectedPackage.valid_to) : "…"}</li> : null}
+                {selectedPackage.max_guests ? <li>{locale === "pl" ? `do ${selectedPackage.max_guests} ${selectedPackage.max_guests === 1 ? "osoby" : "osób"}` : `up to ${selectedPackage.max_guests} guests`}</li> : null}
+                {selectedPackage.package_price_cents ? <li data-price>{formatMoney(selectedPackage.package_price_cents, selectedPackage.currency || "PLN")}</li> : null}
+              </ul>
+              {selectedPackage.booking_note || selectedPackage.short_description ? (
+                <details className={styles.packageTerms}>
+                  <summary>{locale === "pl" ? "Warunki pakietu" : "Package terms"}</summary>
+                  <ul className={styles.packageTermList}>{(selectedPackage.booking_note || selectedPackage.short_description).split(/\n+/).map((line) => line.replace(/^[\s•\-–—*·]+/, "").trim()).filter(Boolean).map((line, index) => <li key={index}>{line}</li>)}</ul>
+                </details>
+              ) : null}
+            </div>
+          ) : null}
 
           <div className={styles.bookingFilm}>
             <video autoPlay muted loop playsInline preload="metadata">
@@ -602,6 +719,21 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
             <span>{t.filmCaption}</span>
           </div>
 
+          <dl className={styles.stepSummary} aria-live="polite">
+            <div>
+              <dt>{t.dates}</dt>
+              <dd>{checkin ? `${formatDate(checkin)}${checkout ? ` — ${formatDate(checkout)}` : ""}` : "—"}</dd>
+            </div>
+            <div>
+              <dt>{t.guests}</dt>
+              <dd>{t.adults}: {safeAdults} · {t.children}: {safeChildren}</dd>
+            </div>
+            <div className={styles.stepSummaryTotal}>
+              <dt>{t.summary}</dt>
+              <dd>{nights && !packageDurationMismatch ? formatMoney(total, settings.currency) : "—"}</dd>
+            </div>
+          </dl>
+
           <div className={styles.process}>
             <span>01 / {t.processRequest}</span>
             <span>02 / {t.processApproval}</span>
@@ -609,14 +741,26 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
           </div>
         </div>
 
-        <form className={styles.bookingPanel} onSubmit={handleSubmit}>
-          {selectedPackage ? (
-            <div className={styles.packageNotice}>
-              <span>{selectedPackage.eyebrow || "PAKIET TOKAMA"}</span>
-              <strong>{selectedPackage.name}</strong>
-              <p>{selectedPackage.booking_note || selectedPackage.short_description}</p>
-            </div>
-          ) : null}
+        <form className={styles.bookingPanel} onSubmit={handleSubmit} data-step={step} data-direction={stepDirection}>
+          <div className={styles.stepper} aria-label={`${stepNav.step} ${step + 1} ${stepNav.of} ${stepTitles.length}`}>
+            <ol>
+              {stepTitles.map((title, index) => (
+                <li key={title} className={index === step ? styles.stepperActive : index < step ? styles.stepperDone : ""}>
+                  <button type="button" onClick={() => index < step && goToStep(index)} disabled={index > step} aria-current={index === step ? "step" : undefined}>
+                    <i aria-hidden={index < step ? "true" : undefined}>{index < step ? "✓" : index + 1}</i><span>{title}</span>{index < step ? <em className={styles.stepperAccepted}>{stepNav.accepted}</em> : null}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <small>{stepNav.step} {step + 1} {stepNav.of} {stepTitles.length}</small>
+            {acceptedFlash ? (
+              <span key={acceptedFlash.key} className={styles.acceptedToast} role="status">
+                <b aria-hidden="true">✓</b> {stepTitles[acceptedFlash.step]} · {stepNav.accepted}
+              </span>
+            ) : null}
+          </div>
+
+          <div className={stepClass(0)} data-booking-step="0">
           <div className={styles.panelSection}>
             <p className={styles.sectionLabel}>{t.dates}</p>
 
@@ -634,7 +778,10 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
               dateSignals={dateSignals}
             />}
           </div>
+          {stepFooter(0, !canLeaveDates)}
+          </div>
 
+          <div className={stepClass(1)} data-booking-step="1">
           <div className={styles.panelSection}>
             <p className={styles.sectionLabel}>{t.guests}</p>
 
@@ -647,7 +794,7 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
                   <button type="button" onClick={decreaseAdults} aria-label={`${t.decrease} ${t.adults}`}>
                     −
                   </button>
-                  <strong>{safeAdults}</strong>
+                  <strong key={`a${safeAdults}`} className={styles.countValue}>{safeAdults}</strong>
                   <button type="button" onClick={increaseAdults} aria-label={`${t.increase} ${t.adults}`}>
                     +
                   </button>
@@ -662,7 +809,7 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
                   <button type="button" onClick={decreaseChildren} aria-label={`${t.decrease} ${t.children}`}>
                     −
                   </button>
-                  <strong>{safeChildren}</strong>
+                  <strong key={`c${safeChildren}`} className={styles.countValue}>{safeChildren}</strong>
                   <button type="button" onClick={increaseChildren} aria-label={`${t.increase} ${t.children}`}>
                     +
                   </button>
@@ -674,7 +821,7 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
           <div className={styles.priceCard}>
             <p className={styles.priceLabel}>{t.summary}</p>
 
-            <strong className={styles.totalPrice}>
+            <strong key={`t${total}-${packageDurationMismatch}`} className={styles.totalPrice}>
               {packageDurationMismatch ? "—" : formatMoney(total, settings.currency)}
             </strong>
 
@@ -734,7 +881,7 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
               </div>
               {discountStatus === "applied" && appliedDiscount ? (
                 <p className={styles.discountFeedback}>
-                  {t.discountApplied}: <b>{appliedDiscount.code}</b> (−{appliedDiscount.discountPercent}%)
+                  {t.discountApplied}: <b>{appliedDiscount.code}</b> (−{appliedDiscount.discountType === "amount" ? formatMoney(appliedDiscount.discountAmountCents, settings.currency) : `${appliedDiscount.discountPercent}%`})
                 </p>
               ) : null}
               {discountStatus === "error" ? (
@@ -776,7 +923,8 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
 
             {packageDateMismatch ? <p className={styles.warning}>{locale === "pl" ? "Wybierz aktywny dzień przyjazdu mieszczący się w terminie obowiązywania pakietu." : "Choose an available arrival day within the package validity period."}</p> : null}
 
-            {tooManyGuests && (
+            {overPackageGuests ? <p className={styles.warning}>{locale === "pl" ? `Ten pakiet jest dla maksymalnie ${packageGuestLimit} ${packageGuestLimit === 1 ? "osoby" : "osób"}.` : `This package is for up to ${packageGuestLimit} guests.`}</p> : null}
+            {tooManyGuests && !overPackageGuests && (
               <p className={styles.warning}>
                 {locale === "pl"
                   ? "Wybrana liczba dorosłych przekracza dostępność domków."
@@ -784,7 +932,10 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
               </p>
             )}
           </div>
+          {stepFooter(1, !canLeaveDates || tooManyGuests)}
+          </div>
 
+          <div className={stepClass(2)} data-booking-step="2">
           <div className={styles.panelSection}>
             <p className={styles.sectionLabel}>{t.details}</p>
 
@@ -853,7 +1004,10 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
               </label>
             </div>
           </div>
+          {stepFooter(2)}
+          </div>
 
+          <div className={stepClass(3)} data-booking-step="3">
           <div className={styles.legalPanel}>
             <div className={styles.legalHeading}>
               <span>{locale === "pl" ? "Przed wysłaniem" : "Before sending"}</span>
@@ -974,11 +1128,13 @@ export function TokamaBookingPage({ locale = "pl" }: { locale?: Locale }) {
           {submitStatus === "error" && (
             <p className={styles.warning}>{submitErrorMessage || t.error}</p>
           )}
+          {stepFooter(3)}
+          </div>
         </form>
       </section>
 
-      {availabilityModalOpen ? (
-        <div className={styles.availabilityOverlay} role="dialog" aria-modal="true">
+      {availabilityPresence.mounted ? (
+        <div className={styles.availabilityOverlay} role="dialog" aria-modal="true" data-closing={availabilityPresence.closing || undefined}>
           <div className={styles.availabilityModal}>
             <button
               type="button"

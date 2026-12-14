@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { isHostApiRequest, unauthorizedResponse } from "@/lib/tokama/hostAuth";
-import { buildStayCardSms } from "@/lib/tokama/stayCardSms";
-import { sendTokamaSms } from "@/lib/tokamaNotifications";
+import { buildStayCardEmail } from "@/lib/tokama/emails/guestJourney";
+import { sendTokamaEmail } from "@/lib/tokamaNotifications";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +37,7 @@ export async function POST(request: Request, context: RouteContext) {
 
   const { data: reservation, error: reservationError } = await supabase
     .from("tokama_reservations")
-    .select("id, public_code, status, locale, guest_phone, guest_card_sms_sent_at")
+    .select("id, public_code, status, locale, guest_email, guest_name, guest_card_sms_sent_at")
     .eq("id", reservationId)
     .maybeSingle();
 
@@ -113,15 +113,15 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({
       ok: true,
       reservation: { id: reservation.id, publicCode },
-      sms: { sent: false, alreadySent: true },
+      email: { sent: false, alreadySent: true },
     });
   }
 
-  if (!reservation.guest_phone) {
+  if (!reservation.guest_email) {
     return NextResponse.json({
       ok: true,
       reservation: { id: reservation.id, publicCode },
-      sms: { sent: false, reason: "missing_phone" },
+      email: { sent: false, reason: "missing_email" },
     });
   }
 
@@ -140,7 +140,7 @@ export async function POST(request: Request, context: RouteContext) {
 
   if (smsClaimError) {
     return NextResponse.json(
-      { ok: false, message: "Nie udało się przygotować wysyłki SMS." },
+      { ok: false, message: "Nie udało się przygotować wysyłki e-maila." },
       { status: 500 }
     );
   }
@@ -149,15 +149,16 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({
       ok: true,
       reservation: { id: reservation.id, publicCode },
-      sms: { sent: false, alreadySent: true },
+      email: { sent: false, alreadySent: true },
     });
   }
 
   try {
-    await sendTokamaSms({
-      to: reservation.guest_phone,
-      text: buildStayCardSms({
+    await sendTokamaEmail({
+      to: reservation.guest_email,
+      ...buildStayCardEmail({
         locale: getLocale(reservation.locale),
+        guestName: reservation.guest_name,
         publicCode,
         houseCodes,
       }),
@@ -166,10 +167,10 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({
       ok: true,
       reservation: { id: reservation.id, publicCode },
-      sms: { sent: true },
+      email: { sent: true },
     });
   } catch (error) {
-    console.error("TOKAMA stay-card SMS error:", error);
+    console.error("TOKAMA stay-card e-mail error:", error);
 
     await supabase
       .from("tokama_reservations")
@@ -183,7 +184,7 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({
       ok: true,
       reservation: { id: reservation.id, publicCode },
-      sms: { sent: false, reason: "failed" },
+      email: { sent: false, reason: "failed" },
     });
   }
 }

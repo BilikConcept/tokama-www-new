@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePresence } from "../system/usePresence";
 import { usePathname } from "next/navigation";
 import styles from "./TokamaCookieBanner.module.css";
 
@@ -64,14 +65,16 @@ export function TokamaCookieBanner() {
     setCustomizing(false);
   }
 
-  if (!visible || pathname.startsWith("/admin")) return null;
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const presence = usePresence(visible, 560);
+  if (!presence.mounted || pathname.startsWith("/admin")) return null;
   const t = isEnglish ? {
     title: "Your privacy", text: "We use essential cookies to operate the website. Analytics and advertising cookies are activated only with your consent.", privacy: "Privacy policy", cookies: "Cookie policy", reject: "Reject optional", settings: "Settings", accept: "Accept all", save: "Save choices", necessary: "Essential", necessaryText: "Required for security, booking and website operation. Always active.", analytics: "Analytics", analyticsText: "Helps us understand which content and booking steps are useful.", marketing: "Advertising", marketingText: "Allows Google Ads and Meta to measure campaigns and show relevant advertising.", always: "Always active",
   } : {
     title: "Twoja prywatność", text: "Używamy niezbędnych plików cookie do działania strony. Analitykę i pomiar reklam włączamy dopiero po Twojej zgodzie.", privacy: "Polityka prywatności", cookies: "Polityka cookie", reject: "Odrzuć opcjonalne", settings: "Ustawienia", accept: "Akceptuję wszystkie", save: "Zapisz wybór", necessary: "Niezbędne", necessaryText: "Potrzebne do bezpieczeństwa, rezerwacji i działania strony. Zawsze aktywne.", analytics: "Analityczne", analyticsText: "Pomagają nam zrozumieć, które treści i etapy rezerwacji są przydatne.", marketing: "Reklamowe", marketingText: "Pozwalają Google Ads i Meta mierzyć kampanie i wyświetlać dopasowane reklamy.", always: "Zawsze aktywne",
   };
 
-  return <div className={styles.backdrop}><aside className={styles.banner} aria-label={t.title} role="dialog" aria-modal="true">
+  return <div className={styles.backdrop} data-closing={presence.closing || undefined}><aside className={styles.banner} aria-label={t.title} role="dialog" aria-modal="true">
     <div className={styles.copy}><span className={styles.eyebrow}>TOKAMA · COOKIES</span><strong>{t.title}</strong><p>{t.text}</p>
       {customizing ? <div className={styles.preferences}>
         <div className={styles.preference}><div><b>{t.necessary}</b><small>{t.necessaryText}</small></div><span>{t.always}</span></div>

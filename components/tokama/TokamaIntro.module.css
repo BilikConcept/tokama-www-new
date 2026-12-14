@@ -15,10 +15,10 @@
 .kicker {
   margin: 0 0 clamp(38px, 6vw, 78px);
   color: rgba(0, 0, 0, 0.5);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .grid {
@@ -38,7 +38,7 @@
 }
 
 .grid h2 em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 380;
   letter-spacing: -0.09em;
 }
@@ -72,10 +72,10 @@
   align-items: center;
   gap: 10px;
   color: #000000;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .features i {

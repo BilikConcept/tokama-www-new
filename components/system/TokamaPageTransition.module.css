@@ -1,0 +1,11 @@
+.curtain{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#fff;pointer-events:none;visibility:hidden;clip-path:inset(100% 0 0 0)}
+.logo{display:block;width:132px;aspect-ratio:135.32/33.4;background:url(/tokama-logo.svg) center/contain no-repeat;opacity:0;transform:translateY(10px)}
+.curtain[data-phase=closing]{visibility:visible;animation:tkCurtainClose .42s cubic-bezier(.76,0,.24,1) both}
+.curtain[data-phase=closing] .logo{animation:tkCurtainLogo .4s ease .2s both}
+.curtain[data-phase=opening]{visibility:visible;animation:tkCurtainOpen .6s cubic-bezier(.76,0,.24,1) .05s both}
+.curtain[data-phase=opening] .logo{opacity:1;transform:none;animation:tkCurtainLogoOut .3s ease both}
+@keyframes tkCurtainClose{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes tkCurtainOpen{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 100% 0)}}
+@keyframes tkCurtainLogo{to{opacity:1;transform:none}}
+@keyframes tkCurtainLogoOut{to{opacity:0;transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.curtain{display:none}}

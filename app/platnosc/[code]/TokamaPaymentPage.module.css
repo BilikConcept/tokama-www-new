@@ -6,7 +6,7 @@
     clamp(88px, 10vw, 150px);
   color: #111111;
   background: #ffffff;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
 }
 
 .card {
@@ -27,11 +27,11 @@
 .sectionLabel {
   margin: 0;
   color: rgba(17, 17, 17, 0.52);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .summary .eyebrow {
@@ -43,7 +43,7 @@
   max-width: 560px;
   margin: 0;
   color: #111111;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(38px, 4.4vw, 64px);
   font-weight: 400;
   line-height: 1.02;
@@ -80,10 +80,10 @@
 
 .meta span {
   color: rgba(17, 17, 17, 0.54);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.35;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .meta strong {
@@ -113,7 +113,7 @@
 .bankHeading h2 {
   margin: 0;
   color: #111111;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(28px, 3vw, 42px);
   font-weight: 400;
   line-height: 1.05;
@@ -137,14 +137,14 @@
   display: block;
   margin-bottom: 13px;
   color: rgba(17, 17, 17, 0.54);
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .transferAmount strong {
   display: block;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(42px, 5vw, 68px);
   font-weight: 400;
   line-height: 0.92;
@@ -178,10 +178,10 @@
   display: block;
   margin-bottom: 7px;
   color: rgba(17, 17, 17, 0.54);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.2;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .transferRow strong,
@@ -204,10 +204,10 @@
   background: #ffffff;
   color: #111111;
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   cursor: pointer;
   transition: color 220ms ease, background-color 220ms ease;
 }
@@ -271,7 +271,7 @@
 .p24Heading h2 {
   margin: 0;
   color: #111111;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(28px, 3vw, 42px);
   font-weight: 400;
   line-height: 1.05;
@@ -354,7 +354,7 @@
 }
 
 .method:hover:not(.methodActive) {
-  background: #f5f5f2;
+  background: #f6f6f6;
 }
 
 .methodIndex {
@@ -420,10 +420,10 @@
 .demoMethodDetails label > span {
   margin-bottom: 13px;
   color: rgba(17, 17, 17, 0.54);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .demoMethodDetails input {
@@ -456,9 +456,9 @@
 .demoError {
   margin-top: 24px;
   padding: 18px 0;
-  color: #7c1818;
-  border-top: 1px solid #7c1818;
-  border-bottom: 1px solid #7c1818;
+  color: #1f1f1f;
+  border-top: 1px solid #1f1f1f;
+  border-bottom: 1px solid #1f1f1f;
 }
 
 .demoError strong {
@@ -481,8 +481,8 @@
   font: inherit;
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   cursor: pointer;
   transition: color 220ms ease, background-color 220ms ease;
 }
@@ -509,7 +509,7 @@
 }
 
 .demoFailureButton:hover:not(:disabled) {
-  background: #f5f5f2;
+  background: #f6f6f6;
 }
 
 .demoSuccessButton:disabled,
@@ -530,7 +530,7 @@
 }
 
 .error {
-  color: #7c1818;
+  color: #1f1f1f;
 }
 
 .paymentLegalGate {
@@ -540,7 +540,7 @@
 
 .paymentLegalGate h2 {
   margin: 14px 0 16px;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(28px, 3vw, 42px);
   font-weight: 400;
   line-height: 1.05;
@@ -593,9 +593,9 @@
   border: 1px solid #111111;
   border-radius: 0;
   font: inherit;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.005em;
+  text-transform: none;
   cursor: pointer;
 }
 
@@ -672,9 +672,9 @@
   display: block;
   margin-bottom: 6px;
   color: rgba(17, 17, 17, 0.52);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .successReservationCode strong {
@@ -800,3 +800,106 @@
     transition: none;
   }
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.demoFailureButton,.demoSuccessButton,.paymentLegalButton{border-radius:999px}
+.bankPanel,.card,.demoBanner,.p24Panel,.successCard,.summary{border-radius:var(--tk-radius,16px)}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}
+
+/* ===== Redesign 2026-11: payment matches the booking screen (photo panel + white panel) ===== */
+.page { padding: calc(var(--tokama-header-height, 84px) + 20px) var(--tk-gutter, 20px) 40px; background: #fff; }
+.card { width: min(100%, 1320px); grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 0; align-items: stretch; overflow: hidden; border-radius: 28px; border: 1px solid #ececea; background: #fff; animation: tkPayIn .7s cubic-bezier(.16,1,.3,1) backwards; }
+.summary { position: relative; top: auto; display: flex; flex-direction: column; justify-content: flex-end; min-height: min(78svh, 760px); padding: clamp(28px, 4vw, 52px); color: #fff; background: linear-gradient(0deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.35) 50%, rgba(0,0,0,.15) 100%), url("/desktop/footer.png") center / cover no-repeat, #1f2a26; isolation: isolate; }
+.summary .eyebrow { align-self: flex-start; display: inline-flex; align-items: center; min-height: 28px; margin-bottom: 18px; padding: 0 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: rgba(255,255,255,.85); }
+.summary h1 { margin: 0; color: #fff; font-size: clamp(40px, 4.4vw, 68px); font-weight: 300; line-height: 1; letter-spacing: -.045em; }
+.summary h1 em { color: rgba(255,255,255,.6); font-style: normal; }
+.summary .intro { max-width: 440px; margin-top: 16px; color: rgba(255,255,255,.8); font-size: 15.5px; line-height: 1.6; }
+.summary .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 24px; padding: 4px 0; border: 1px solid rgba(255,255,255,.2); border-radius: 18px; background: rgba(255,255,255,.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.summary .meta > div { display: grid; gap: 4px; padding: 12px 18px; border: 0; }
+.summary .meta > div:nth-child(-n+2) { border-bottom: 1px solid rgba(255,255,255,.14); }
+.summary .meta span { color: rgba(255,255,255,.6); font-size: 12.5px; letter-spacing: 0; text-transform: none; }
+.summary .meta strong { color: #fff; font-size: 15.5px; font-weight: 400; overflow-wrap: anywhere; }
+.summary .meta > div:last-child strong { font-size: 20px; }
+
+.form, .paymentLegalGate, .bankPanel, .p24Panel { display: grid; align-content: center; gap: 16px; padding: clamp(28px, 4vw, 56px); }
+.sectionLabel { justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border: 1px solid #e2e2e0; border-radius: 999px; color: #5f5f5f; font-size: 12.5px; }
+.form h2, .paymentLegalGate h2, .bankPanel h2, .p24Panel h2 { margin: 12px 0 0; font-size: clamp(28px, 2.6vw, 38px); font-weight: 300; line-height: 1.1; letter-spacing: -.035em; }
+.p24Heading p, .bankHeading p, .paymentLegalGate > p { margin: 10px 0 0; color: #5f5f5f; font-size: 15px; line-height: 1.6; }
+.transferAmount { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px 22px; border: 0; border-radius: 18px; background: #f6f6f4; }
+.transferAmount span { color: #7a7a7a; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.transferAmount strong { font-size: clamp(30px, 3vw, 42px); font-weight: 300; letter-spacing: -.04em; }
+.paymentLegalConsent { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; padding: 16px 18px; border: 1px solid #ececea; border-radius: 16px; background: #fff; color: #3d3d3d; font-size: 13.5px; line-height: 1.55; cursor: pointer; transition: border-color .2s, background .2s; }
+.paymentLegalConsent:has(input:checked) { border-color: #1f1f1f; background: #fafaf8; }
+.paymentLegalConsent input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: #1f1f1f; }
+.paymentLegalConsent a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.form > button[type="submit"], .paymentLegalButton, .demoSuccessButton { width: 100%; min-height: 56px; border: 0; border-radius: 999px; background: #1f1f1f; color: #fff; font-size: 15.5px; cursor: pointer; transition: background .25s, transform .4s cubic-bezier(.16,1,.3,1), opacity .25s; }
+.form > button[type="submit"]:hover:not(:disabled), .paymentLegalButton:hover:not(:disabled), .demoSuccessButton:hover:not(:disabled) { background: #000; transform: translateY(-2px); }
+.form > button[type="submit"]:disabled, .paymentLegalButton:disabled, .demoSuccessButton:disabled { opacity: .35; cursor: not-allowed; }
+.demoFailureButton { min-height: 46px; border-radius: 999px; }
+.note, .demoLegal { margin: 0; color: #8a8a8a; font-size: 12.5px; line-height: 1.55; text-align: center; }
+.error { border-radius: 14px; }
+.transferRows { display: grid; gap: 8px; border: 0; }
+.transferRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 0; border-radius: 16px; background: #f6f6f4; }
+.transferRow span { color: #7a7a7a; font-size: 12.5px; letter-spacing: 0; text-transform: none; }
+.transferRow strong { overflow-wrap: anywhere; font-weight: 400; }
+.transferRow button { flex: 0 0 auto; min-height: 36px; padding: 0 16px; border: 1px solid #dcdcda; border-radius: 999px; background: #fff; color: #1f1f1f; font-size: 13px; transition: background .2s, color .2s; }
+.transferRow button:hover { background: #1f1f1f; color: #fff; }
+.bankDetails { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; }
+.bankDetails > div { padding: 12px 14px; border: 1px solid #ececea; border-radius: 14px; }
+.bankNotice { margin: 0; padding: 14px 16px; border: 0; border-radius: 14px; background: #f6f6f4; font-size: 13.5px; }
+.methodGrid { gap: 8px; }
+.methodActive, .method { border-radius: 16px; }
+
+/* Payment accepted */
+.successScreen { display: grid; place-items: center; width: min(100%, 1320px); min-height: min(78svh, 760px); padding: clamp(20px, 4vw, 56px); border-radius: 28px; background: linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,.25)), url("/desktop/footer.png") center / cover no-repeat, #1f2a26; }
+.successCard { width: min(100%, 520px); padding: clamp(32px, 5vw, 52px) clamp(24px, 4vw, 44px); border: 0; border-radius: 26px; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.25); }
+.successMark { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 24px; border: 0; border-radius: 50%; background: #1f1f1f; animation: tkPayPop .7s cubic-bezier(.34,1.56,.64,1) .25s backwards; }
+.successMark span { position: static; width: 26px; height: 14px; border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff; transform: translateY(-3px) rotate(-45deg); clip-path: inset(0 100% 0 0); animation: tkPayTick .5s cubic-bezier(.65,0,.35,1) .65s forwards; }
+.successCard .eyebrow { display: inline-flex; align-items: center; min-height: 26px; margin-bottom: 16px; padding: 0 11px; border: 1px solid #e2e2e0; border-radius: 999px; color: #5f5f5f; }
+.successCard h1 { font-size: clamp(34px, 4vw, 52px); font-weight: 300; letter-spacing: -.045em; line-height: 1.05; }
+.successCard h1 em { font-style: normal; color: #8a8a8a; }
+.successReservationCode { width: 100%; margin-top: 24px; padding: 16px 20px; border: 0; border-radius: 16px; background: #f6f6f4; }
+.successReservationCode strong { font-size: 22px; font-weight: 400; letter-spacing: .04em; }
+.successCard > p:not(.eyebrow) { margin-top: 18px; color: #5f5f5f; font-size: 15px; line-height: 1.6; }
+
+@keyframes tkPayIn { from { opacity: 0; transform: translateY(14px); } }
+@keyframes tkPayPop { from { opacity: 0; transform: scale(.4); } }
+@keyframes tkPayTick { to { clip-path: inset(0 0 0 0); } }
+
+@media (max-width: 900px) {
+  .page { padding: calc(var(--tokama-header-height, 72px) + 12px) var(--tk-gutter, 12px) 28px; }
+  .card { grid-template-columns: 1fr; border-radius: 22px; }
+  .summary { min-height: 0; padding: 120px 20px 20px; }
+  .summary .intro { display: none; }
+  .summary .meta { margin-top: 16px; }
+  .summary .meta > div { padding: 10px 14px; }
+  .form, .paymentLegalGate, .bankPanel, .p24Panel { padding: 22px 18px 24px; }
+  .bankDetails { grid-template-columns: 1fr; }
+  .successScreen { min-height: 70svh; border-radius: 22px; padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .successMark, .successMark span { animation: none; clip-path: none; }
+}
+.summary .meta > div { grid-template-columns: minmax(0, 1fr) !important; align-content: start; }
+@media (max-width: 900px) { .summary { padding-top: 72px; } .summary .meta strong { font-size: 14.5px; } }
+.successRedirect { display: grid; gap: 14px; justify-items: center; margin-top: 22px; }
+.successRedirectBar { position: relative; display: block; width: 100%; height: 3px; overflow: hidden; border-radius: 3px; background: #ececea; }
+.successRedirectBar::after { content: ""; position: absolute; inset: 0; background: #1f1f1f; transform-origin: 0 50%; animation: inherit; animation-name: tkPayCountdown; animation-timing-function: linear; animation-fill-mode: both; }
+.successRedirectBar { animation-name: none; }
+.successRedirect button { min-height: 44px; padding: 0 20px; border: 1px solid #dcdcda; border-radius: 999px; background: #fff; color: #1f1f1f; font-size: 14px; cursor: pointer; transition: background .2s, color .2s; }
+.successRedirect button:hover { background: #1f1f1f; color: #fff; }
+@keyframes tkPayCountdown { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+:global(html[data-tk-leaving]) .successScreen { animation: tkPayLeave .7s cubic-bezier(.4,0,.2,1) forwards; }
+:global(html[data-tk-leaving]) .successCard { animation: tkPayCardLeave .6s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes tkPayLeave { to { opacity: 0; transform: scale(1.02); filter: blur(4px); } }
+@keyframes tkPayCardLeave { to { opacity: 0; transform: translateY(-14px) scale(.98); } }
+/* Smooth hand-off: fade to the intro's dark colour (no blur, no white flash) */
+:global(html[data-tk-leaving]) .successScreen { animation: none; }
+:global(html[data-tk-leaving]) .successCard { animation: tkPayCardLeave2 .55s cubic-bezier(.4,0,.2,1) forwards; }
+:global(html[data-tk-leaving])::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #121212; animation: tkPayToDark .7s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
+@keyframes tkPayCardLeave2 { to { opacity: 0; transform: translate3d(0, -16px, 0) scale(.98); } }
+@keyframes tkPayToDark { from { opacity: 0; } to { opacity: 1; } }
+/* Roller blind: a dark blind drops from the top and closes the screen; the intro then rolls it up on the home page */
+:global(html[data-tk-leaving])::after { opacity: 1; transform: translate3d(0, -100%, 0); will-change: transform; box-shadow: 0 30px 60px rgba(0,0,0,.25); animation: tkPayBlindDown .8s cubic-bezier(.76,0,.24,1) forwards; }
+:global(html[data-tk-leaving]) .successCard { animation: tkPayCardLeave2 .6s cubic-bezier(.76,0,.24,1) forwards; }
+@keyframes tkPayBlindDown { to { transform: translate3d(0, 0, 0); } }

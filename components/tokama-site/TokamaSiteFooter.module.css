@@ -20,17 +20,17 @@
 .area > p {
   margin: 0;
   color: rgba(0, 0, 0, 0.54);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
   line-height: 1.3;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .booking h2 {
   max-width: 860px;
   margin: 24px 0 0;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(38px, 6.2vw, 86px);
   font-weight: 400;
   letter-spacing: -0.055em;
@@ -60,11 +60,11 @@
   color: #fff;
   background: #0b0b0b;
   border: 1px solid #0b0b0b;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
   text-decoration: none;
-  text-transform: uppercase;
+  text-transform: none;
   transition: color 180ms ease, background-color 180ms ease;
 }
 
@@ -308,3 +308,28 @@
     transition: none;
   }
 }
+
+.socialLinks { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; margin:0 var(--footer-pad); padding:24px 0; border-top:1px solid rgba(0,0,0,.25); }
+.socialLinks p { margin:0; font-size: 12px; letter-spacing: 0.005em; text-transform: none; }
+.socialLinks div { display:flex; flex-wrap:wrap; gap:12px; }
+
+
+.socialLinks a:focus-visible { outline:2px solid #0b0b0b; outline-offset:4px; }
+
+.newsletter {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 44px 24px;
+  border-top: 1px solid #dedddd;
+}
+.newsletter h2 { margin: 0; font: 400 30px/1.2 var(--font-sans), "Helvetica Neue", Arial, sans-serif; }
+
+/* ===== Redesign 2026-11 (mmhairshop look) ===== */
+.area > p, .eyebrow, .socialLinks p { font-size:12px; font-weight:400; letter-spacing:0; text-transform:none; color:#8a8a8a; }
+.bookingLink { border-radius:999px; font-size:14px; font-weight:400; letter-spacing:0; text-transform:none; }
+.newsletter { margin-inline:var(--tk-gutter,20px); border-radius:var(--tk-radius,16px); background:#f6f6f6; border:0; }
+.paymentMark { border-radius:10px; }
+.rule { background:#ececec; border-color:#ececec; }
+.bottom { font-size:12px; letter-spacing:0; text-transform:none; }
+.cookieSettings { border-radius:999px; }

@@ -23,10 +23,10 @@
 .kicker {
   margin: 0 0 30px;
   color: rgba(0, 0, 0, 0.5);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .top h2 {
@@ -39,7 +39,7 @@
 }
 
 .top h2 em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 380;
   letter-spacing: -0.09em;
 }
@@ -94,10 +94,10 @@
   bottom: 16px;
   z-index: 2;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .card::after {
@@ -170,3 +170,6 @@
   filter: grayscale(100%);
   transform: scale(1.02);
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.card{border-radius:var(--tk-radius,16px)}

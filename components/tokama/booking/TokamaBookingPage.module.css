@@ -22,10 +22,10 @@
 
 .legalHeading span {
   color: rgba(17, 17, 17, 0.52);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .legalHeading strong {
@@ -144,10 +144,10 @@
 .kicker {
   margin: 0 0 34px;
   color: rgba(0, 0, 0, 0.5);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .editorial h1 {
@@ -160,7 +160,7 @@
 }
 
 .editorial h1 em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 380;
   letter-spacing: -0.09em;
 }
@@ -189,10 +189,10 @@
 .sectionLabel {
   margin: 0 0 18px;
   color: rgba(0, 0, 0, 0.48);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .fieldsTwo {
@@ -227,10 +227,10 @@
 .softField span {
   margin-bottom: 9px;
   color: rgba(0, 0, 0, 0.48);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .softField input,
@@ -364,10 +364,10 @@
 .addonBottom em {
   color: rgba(0, 0, 0, 0.48);
   font-style: normal;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .addonCardActive .addonBottom em {
@@ -397,10 +397,10 @@
 .priceLabel {
   margin: 0 0 18px;
   color: rgba(255, 255, 255, 0.56);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .totalPrice {
@@ -472,10 +472,10 @@
   border: 1px solid #000000;
   border-radius: 999px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   transition:
     background-color 260ms ease,
     color 260ms ease,
@@ -587,10 +587,10 @@
   color: rgba(0, 0, 0, 0.58);
   border: 1px solid rgba(0, 0, 0, 0.14);
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .counterGrid {
@@ -613,10 +613,10 @@
 
 .counterCard > span {
   color: rgba(0, 0, 0, 0.48);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .counterControl {
@@ -805,9 +805,9 @@
   margin: 0;
   color: rgba(0, 0, 0, 0.56);
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .successTitle {
@@ -834,9 +834,9 @@
 .successReservationCode span {
   color: rgba(0, 0, 0, 0.52);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .successReservationCode strong {
@@ -990,9 +990,9 @@
   margin: 0;
   color: rgba(0, 0, 0, 0.54);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .availabilityModal h2 {
@@ -1020,15 +1020,15 @@
   padding: 22px;
   border: 1px solid rgba(17, 17, 17, .12);
   border-radius: 22px;
-  background: #f5f5f2;
+  background: #f6f6f6;
 }
 
 .packageNotice span {
   color: rgba(17, 17, 17, .5);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .packageNotice strong {
@@ -1246,9 +1246,9 @@
   margin-bottom: 3px;
   color: #000000;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .stripeTrustBanner p {
@@ -1283,10 +1283,10 @@
   display: block;
   margin-bottom: 3px;
   color: #000000;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .stripeTrustBanner p {
@@ -1636,7 +1636,7 @@
 .page {
   color: #111;
   background: #fff;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
 }
 
 .bookingHero {
@@ -1663,7 +1663,7 @@
 
 .editorial h1 {
   max-width: 560px;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(38px, 4.4vw, 64px);
   font-weight: 400;
   line-height: 1.02;
@@ -1777,7 +1777,7 @@
 .softField input,
 .softField textarea {
   color: #111;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: 15px;
 }
 
@@ -1850,7 +1850,7 @@
 }
 
 .totalPrice {
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(42px, 5vw, 68px);
   font-weight: 400;
   letter-spacing: -0.045em;
@@ -1933,7 +1933,7 @@
 }
 
 .successTitle {
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(32px, 4vw, 54px);
   font-weight: 400;
   line-height: 1.06;
@@ -2094,14 +2094,14 @@
 .bankTransferHeading > span {
   display: block;
   color: #111111;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .bankTransferHeading strong {
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(26px, 3vw, 38px);
   font-weight: 400;
   line-height: 1.05;
@@ -2198,10 +2198,10 @@
   display: block;
   margin-bottom: 10px;
   color: #111;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .discountRow {
@@ -2219,7 +2219,7 @@
   background: #fff;
   color: #111;
   font: inherit;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .discountInput:focus {
@@ -2235,10 +2235,10 @@
   border-radius: 0;
   background: #111;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   cursor: pointer;
 }
 
@@ -2378,3 +2378,689 @@
     width: 100%;
   }
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.discountButton,.pricePills,.submit,.successPrimary,.successSecondary{border-radius:999px}
+.addonCard,.addonCardActive,.availabilityModal,.bankTransferBanner,.bookingPanel,.counterCard,.discountBox,.legalPanel,.p24OfficialBanner,.priceCard,.sendingCard,.stripeTrustBanner,.stripeTrustCardsLabel,.successCard{border-radius:var(--tk-radius,16px)}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}
+
+/* ===== Redesign 2026-11: friendlier booking flow (visual only) ===== */
+.page { background:#f6f6f6; color:#1f1f1f; }
+.bookingHero {
+  grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);
+  gap:clamp(28px,4vw,64px);
+  max-width:1320px; margin:0 auto;
+  padding:clamp(108px,9vw,136px) var(--tk-gutter,20px) 80px;
+}
+.editorial { top:112px; padding:clamp(24px,3vw,40px); background:#fff; border-radius:24px; }
+.kicker { margin-bottom:20px; color:#8a8a8a; font-size:13px; }
+.editorial h1 { font-size:clamp(44px,4.6vw,76px); line-height:1; letter-spacing:-.05em; font-weight:300; }
+.intro { margin-top:22px; color:#5f5f5f; font-size:16px; line-height:1.6; letter-spacing:0; }
+.bookingFilm { border-radius:18px; overflow:hidden; margin-top:28px; }
+.process { gap:8px; }
+.process span { font-size:13px; letter-spacing:0; color:#5f5f5f; }
+
+/* Every block of the form is its own numbered card */
+.bookingPanel { gap:14px; counter-reset:tk-step; }
+.panelSection, .priceCard, .legalPanel {
+  padding:clamp(20px,2.4vw,32px);
+  background:#fff;
+  border:0;
+  border-radius:24px;
+  box-shadow:0 1px 0 rgba(0,0,0,.03);
+}
+.sectionLabel {
+  display:flex; align-items:center; gap:12px;
+  margin:0 0 22px;
+  color:#1f1f1f; font-size:20px; font-weight:300; letter-spacing:-.02em; line-height:1.2;
+}
+.sectionLabel::before {
+  counter-increment:tk-step;
+  content:counter(tk-step);
+  display:inline-grid; place-items:center;
+  width:30px; height:30px; flex:0 0 30px;
+  border-radius:999px; background:#1f1f1f; color:#fff;
+  font-size:13px; font-weight:400; letter-spacing:0;
+}
+
+/* Guests: big friendly steppers */
+.counterGrid { gap:12px; }
+.counterCard { padding:18px 20px; background:#f6f6f6; border:0; border-radius:18px; }
+.counterCard > span { color:#5f5f5f; font-size:14px; letter-spacing:0; text-transform:none; }
+.counterControl { gap:14px; border:0; }
+.counterControl button {
+  width:40px; height:40px; border-radius:999px;
+  background:#fff; border:1px solid #e2e2e2; color:#1f1f1f; font-size:18px;
+  transition:background .2s,border-color .2s;
+}
+.counterControl button:hover:not(:disabled) { background:#1f1f1f; color:#fff; border-color:#1f1f1f; }
+.counterControl strong { min-width:24px; text-align:center; font-size:18px; font-weight:400; }
+
+/* Price: highlighted summary */
+.priceCard { background:#1f1f1f; color:#fff; }
+.priceLabel { color:rgba(255,255,255,.6); font-size:13px; letter-spacing:0; text-transform:none; }
+.totalPrice { font-weight:300; letter-spacing:-.04em; color:#fff; }
+.pricePills { gap:8px; }
+.pricePills > * { border-radius:999px; border-color:rgba(255,255,255,.22) !important; color:rgba(255,255,255,.85); background:rgba(255,255,255,.06); padding:6px 12px; }
+.discountBox { margin-top:22px; padding:16px; background:rgba(255,255,255,.06); border:0; border-radius:18px; }
+.discountLabel { color:rgba(255,255,255,.7); font-size:13px; letter-spacing:0; text-transform:none; }
+.discountRow { gap:8px; }
+.discountInput { border-radius:999px !important; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#fff; padding:0 18px; min-height:46px; }
+.discountInput::placeholder { color:rgba(255,255,255,.5); }
+.discountButton { border-radius:999px; background:#fff; color:#1f1f1f; border-color:#fff; min-height:46px; padding:0 20px; }
+.discountButton:hover:not(:disabled) { background:#e9e9e9; }
+.paymentInfo, .onsiteExtrasNotice { color:rgba(255,255,255,.7); border-color:rgba(255,255,255,.14) !important; }
+.priceCard .warning { color:#ffb4b4; }
+.priceCard .discountFeedback { color:rgba(255,255,255,.8); }
+
+/* Guest details: soft filled fields */
+.softField { min-height:68px; padding:14px 18px; background:#f6f6f6; border:1px solid transparent; border-radius:16px; }
+.softField:focus-within { background:#fff; border-color:#1f1f1f; }
+.softField span { margin-bottom:6px; color:#8a8a8a; font-size:12px; }
+.softField input, .softField textarea { font-size:16px; letter-spacing:0; }
+.phoneCodeSelect { border-radius:999px; }
+
+/* Consents */
+.legalPanel { gap:14px; }
+.legalConsent { padding:14px 16px; background:#f6f6f6; border-radius:14px; font-size:14px; line-height:1.5; }
+.legalConsent input { accent-color:#1f1f1f; width:18px; height:18px; }
+.legalNotice { color:#8a8a8a; }
+
+/* Primary action */
+.submit {
+  width:100%; min-height:60px; border-radius:999px;
+  background:#1f1f1f; color:#fff; border:0;
+  font-size:16px; letter-spacing:0; text-transform:none;
+  box-shadow:0 12px 30px rgba(0,0,0,.14);
+}
+.submit:hover:not(:disabled) { background:#3a3a3a; }
+.submit:disabled { background:#cfcfcf; box-shadow:none; }
+
+.bankTransferBanner { padding:20px; background:#fff; border:0; border-radius:24px; }
+.p24OfficialBanner { border-radius:16px; border-color:#ececec; }
+.paymentMethods > * { border-radius:12px; }
+.warning { border-radius:14px; }
+
+/* Modals & success */
+.availabilityModal, .successCard, .sendingCard { border-radius:28px; border:0; }
+.availabilityDate { border-radius:999px; }
+
+@media (max-width:980px) {
+  .bookingHero { grid-template-columns:1fr; padding-top:96px; }
+  .editorial { position:relative; top:auto; }
+}
+@media (max-width:600px) {
+  .bookingHero { padding:88px 12px 48px; gap:14px; }
+  .editorial { padding:22px; border-radius:20px; }
+  .editorial h1 { font-size:44px; }
+  .bookingFilm { display:none; }
+  .panelSection, .priceCard, .legalPanel { padding:20px 16px; border-radius:20px; }
+  .sectionLabel { font-size:18px; }
+}
+.priceCard .pricePills { gap:8px; flex-wrap:wrap; }
+.priceCard .pricePills span { margin-left:0; padding:8px 14px; border-radius:999px; color:rgba(255,255,255,.75); border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.06); font-size:12px; }
+.priceCard .pricePills b { color:#fff; font-weight:400; }
+
+/* ===== Redesign 2026-11: one-screen stepped booking ===== */
+.bookingHero {
+  --tk-booking-top: 84px;
+  height: calc(100svh - var(--tk-booking-top));
+  min-height: 600px;
+  padding: 16px var(--tk-gutter,20px) 16px;
+  align-items: stretch;
+  overflow: hidden;
+}
+.editorial {
+  position: relative; top: auto;
+  display: flex; flex-direction: column;
+  min-height: 0; height: 100%;
+  overflow: hidden;
+  padding: clamp(22px,2.4vw,36px);
+}
+.editorial h1 { font-size: clamp(40px,4vw,64px); }
+.intro { margin-top: 16px; font-size: 15px; }
+.bookingFilm { flex: 1 1 auto; min-height: 0; max-height: 260px; margin-top: 22px; }
+.bookingFilm video { width:100%; height:100%; object-fit:cover; }
+.process { margin-top: 18px; display:flex; flex-wrap:wrap; gap:6px 18px; }
+
+.stepSummary { display:grid; gap:0; margin:22px 0 0; padding:6px 0; border-top:1px solid #ececec; }
+.stepSummary > div { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid #ececec; font-size:14px; }
+.stepSummary dt { color:#8a8a8a; }
+.stepSummary dd { margin:0; text-align:right; color:#1f1f1f; animation: tkValueIn .5s cubic-bezier(.2,.8,.2,1); }
+.stepSummaryTotal dd { font-size:22px; font-weight:300; letter-spacing:-.03em; }
+
+.bookingPanel { display:flex; flex-direction:column; gap:12px; min-height:0; height:100%; }
+
+/* Progress */
+.stepper { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; background:#fff; border-radius:999px; }
+.stepper ol { display:flex; gap:4px; margin:0; padding:0; list-style:none; }
+.stepper li button {
+  display:flex; align-items:center; gap:8px; padding:6px 14px 6px 6px;
+  border:0; border-radius:999px; background:transparent; color:#8a8a8a; font:inherit; font-size:13px; cursor:default;
+  transition: background .35s ease, color .35s ease;
+}
+.stepper li i {
+  display:inline-grid; place-items:center; width:28px; height:28px; border-radius:999px;
+  background:#f1f1f1; color:#8a8a8a; font-style:normal; font-size:12px;
+  transition: background .35s ease, color .35s ease, transform .35s cubic-bezier(.3,1.6,.5,1);
+}
+.stepperActive button { background:#f6f6f6 !important; color:#1f1f1f !important; }
+.stepperActive i { background:#1f1f1f !important; color:#fff !important; transform:scale(1.08); }
+.stepperDone button { color:#1f1f1f !important; cursor:pointer !important; }
+.stepperDone button:hover { background:#f6f6f6 !important; }
+.stepperDone i { background:#e7e7e7 !important; color:#1f1f1f !important; }
+.stepper small { padding-right:8px; color:#8a8a8a; font-size:12px; white-space:nowrap; }
+
+/* Steps */
+.step { display:none; }
+.stepActive {
+  display:flex; flex-direction:column; gap:12px;
+  flex:1 1 auto; min-height:0;
+  overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  animation: tkStepIn .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.stepActive > * { animation: tkRise .6s cubic-bezier(.2,.8,.2,1) both; }
+.stepActive > *:nth-child(2) { animation-delay:.06s; }
+.stepActive > *:nth-child(3) { animation-delay:.12s; }
+.stepActive > *:nth-child(4) { animation-delay:.18s; }
+.stepFooter {
+  position:sticky; bottom:0; z-index:2;
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  margin-top:auto; padding:12px; background:#fff; border-radius:999px;
+}
+.stepBack, .stepNext {
+  min-height:48px; padding:0 24px; border-radius:999px; font:inherit; font-size:15px; cursor:pointer;
+  transition: background .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+.stepBack { background:transparent; border:1px solid #e2e2e2; color:#1f1f1f; }
+.stepBack:hover { background:#f6f6f6; }
+.stepNext { background:#1f1f1f; border:1px solid #1f1f1f; color:#fff; box-shadow:0 10px 24px rgba(0,0,0,.14); }
+.stepNext:hover:not(:disabled) { transform:translateX(3px); background:#3a3a3a; }
+.stepNext:disabled { background:#d6d6d6; border-color:#d6d6d6; box-shadow:none; cursor:not-allowed; }
+
+/* Step 1 (guests) and step 3 (confirm) use two columns to stay on one screen */
+.step[data-booking-step="1"].stepActive { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-content:start; }
+.step[data-booking-step="1"] .counterGrid { grid-template-columns:1fr; }
+.step[data-booking-step="1"] .stepFooter { grid-column:1 / -1; }
+.step[data-booking-step="3"].stepActive { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-content:start; }
+.step[data-booking-step="3"] .legalPanel { grid-column:1; grid-row:1; }
+.step[data-booking-step="3"] .submit { grid-column:1; grid-row:2; }
+.step[data-booking-step="3"] .bankTransferBanner { grid-column:2; grid-row:1 / span 2; align-self:start; }
+.step[data-booking-step="3"] > :is(.success, .warning) { grid-column:1 / -1; }
+.step[data-booking-step="3"] .stepFooter { grid-column:1 / -1; }
+.priceCard { padding:24px; }
+.priceCard .paymentInfo, .priceCard .onsiteExtrasNotice { margin:12px 0 0; padding-top:12px; font-size:13px; }
+.totalPrice { font-size:clamp(40px,3.6vw,56px); }
+.submit { margin:0; }
+
+@keyframes tkStepIn { from { opacity:0; transform:translateX(26px); } to { opacity:1; transform:none; } }
+@keyframes tkRise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+@keyframes tkValueIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+@media (max-height:820px) and (min-width:981px) {
+  .bookingFilm { display:none; }
+  .intro { font-size:14px; }
+}
+@media (max-width:980px) {
+  .bookingHero { height:auto; min-height:calc(100svh - 68px); overflow:visible; grid-template-columns:1fr; padding-top:12px; }
+  .editorial { height:auto; }
+  .bookingFilm, .process, .intro { display:none; }
+  .editorial h1 { font-size:36px; }
+  .stepSummary { margin-top:14px; }
+  .bookingPanel { height:auto; }
+  .stepActive { overflow:visible; }
+  .step[data-booking-step="1"].stepActive, .step[data-booking-step="3"].stepActive { grid-template-columns:1fr; }
+  .step[data-booking-step="3"] :is(.legalPanel, .submit, .bankTransferBanner) { grid-column:1; grid-row:auto; }
+}
+@media (max-width:600px) {
+  .stepper { border-radius:20px; }
+  .stepper li button span { display:none; }
+  .stepper li button { padding:4px; }
+  .stepperActive button span { display:inline !important; padding-right:8px; }
+  .stepFooter { border-radius:20px; }
+  .stepBack, .stepNext { padding:0 18px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .stepActive, .stepActive > *, .stepSummary dd { animation:none !important; }
+}
+.step .sectionLabel::before { content:none; }
+.step .sectionLabel { font-size:22px; margin-bottom:18px; }
+
+/* Accepted steps: check mark + "Zaakceptowano" */
+.stepper { position:relative; }
+.stepperDone i { background:#1f1f1f !important; color:#fff !important; font-size:13px; animation: tkCheckPop .5s cubic-bezier(.3,1.7,.5,1) both; }
+.stepperAccepted {
+  display:inline-block; margin-left:2px; padding:2px 8px; border-radius:999px;
+  background:#e9f5ec; color:#1e6b3a; font-style:normal; font-size:11px; line-height:1.4;
+  animation: tkFadeIn .4s ease .15s both;
+}
+.acceptedToast {
+  position:absolute; right:12px; top:calc(100% + 10px); z-index:5;
+  display:inline-flex; align-items:center; gap:8px; padding:10px 16px;
+  border-radius:999px; background:#1f1f1f; color:#fff; font-size:13px;
+  box-shadow:0 14px 34px rgba(0,0,0,.2);
+  animation: tkToast 1.8s cubic-bezier(.2,.8,.2,1) both; pointer-events:none;
+}
+.acceptedToast b { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:999px; background:#3ccf6e; color:#fff; font-size:11px; animation: tkCheckPop .5s cubic-bezier(.3,1.7,.5,1) .1s both; }
+@keyframes tkCheckPop { 0% { transform:scale(.3) rotate(-25deg); opacity:0; } 100% { transform:scale(1) rotate(0); opacity:1; } }
+@keyframes tkFadeIn { from { opacity:0; transform:translateX(-4px); } to { opacity:1; transform:none; } }
+@keyframes tkToast { 0% { opacity:0; transform:translateY(-8px) scale(.96); } 12% { opacity:1; transform:none; } 80% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-6px); } }
+@media (max-width:1180px) { .stepperAccepted { display:none; } }
+
+/* Step 4: compact payment info so everything fits */
+.step[data-booking-step="3"] .bankTransferBanner { display:grid; gap:12px; padding:20px; }
+.step[data-booking-step="3"] .p24OfficialBanner { display:flex; flex-direction:row; align-items:center; gap:12px; padding:12px 14px; min-height:0; }
+.step[data-booking-step="3"] .p24LogoWrap { flex:0 0 92px; width:92px; padding:0; border:0; }
+.step[data-booking-step="3"] .p24LogoWrap img { width:92px; height:auto; }
+.step[data-booking-step="3"] .p24OfficialCopy small { font-size:11px; letter-spacing:0; }
+.step[data-booking-step="3"] .p24OfficialCopy strong { font-size:13px; font-weight:400; line-height:1.3; }
+.step[data-booking-step="3"] .bankTransferHeading strong { font-size:22px; font-weight:300; line-height:1.15; letter-spacing:-.02em; }
+.step[data-booking-step="3"] .bankTransferHeading p { font-size:13px; line-height:1.5; margin:6px 0 0; }
+.step[data-booking-step="3"] .paymentMethods { display:flex; flex-wrap:wrap; gap:6px; }
+.step[data-booking-step="3"] .paymentMethods span { padding:6px 12px; border:1px solid #ececec; border-radius:999px; font-size:12px; min-height:0; }
+.step[data-booking-step="3"] .bankTransferBanner > small { color:#8a8a8a; font-size:12px; }
+.step[data-booking-step="3"] .legalPanel { padding:22px; }
+.step[data-booking-step="3"] .legalConsent { padding:12px 14px; font-size:13px; }
+.step[data-booking-step="3"] .legalNotice { font-size:12px; margin:0; }
+
+/* ===== Redesign 2026-11 v2: split screen — photo/video left, form right ===== */
+.page { background:#fff; }
+.bookingHero {
+  grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+  gap:0; max-width:none; margin:0;
+  padding:0;
+  height:calc(100svh - var(--tk-booking-top));
+}
+
+/* Left: full-height film with the copy laid over it */
+.editorial {
+  position:relative; isolation:isolate;
+  justify-content:flex-end;
+  height:100%; padding:clamp(28px,4vw,56px);
+  color:#fff; background:#111; border-radius:0;
+}
+.bookingFilm {
+  position:absolute !important; inset:0; z-index:-1;
+  display:block !important;
+  max-height:none; margin:0; border-radius:0;
+  animation: tkKenBurns 22s ease-in-out infinite alternate;
+}
+.bookingFilm video { width:100%; height:100%; object-fit:cover; }
+.bookingFilmShade { background:linear-gradient(0deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,.15) 100%) !important; }
+.bookingFilm span { position:absolute; top:clamp(28px,4vw,56px); left:clamp(28px,4vw,56px); bottom:auto; color:rgba(255,255,255,.75); font-size:12px; letter-spacing:.04em; }
+.kicker { color:rgba(255,255,255,.7); margin-bottom:14px; animation: tkRise .8s cubic-bezier(.2,.8,.2,1) .1s both; }
+.editorial h1 { color:#fff; font-size:clamp(44px,4.4vw,72px); animation: tkRise .9s cubic-bezier(.2,.8,.2,1) .2s both; }
+.editorial h1 em { color:rgba(255,255,255,.62); }
+.intro { color:rgba(255,255,255,.8); max-width:460px; animation: tkRise .9s cubic-bezier(.2,.8,.2,1) .3s both; }
+.stepSummary {
+  max-width:460px; margin-top:26px; padding:4px 18px;
+  border:1px solid rgba(255,255,255,.18); border-radius:18px;
+  background:rgba(255,255,255,.08); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  animation: tkRise .9s cubic-bezier(.2,.8,.2,1) .4s both;
+}
+.stepSummary > div { border-bottom-color:rgba(255,255,255,.14); }
+.stepSummary > div:last-child { border-bottom:0; }
+.stepSummary dt { color:rgba(255,255,255,.6); }
+.stepSummary dd { color:#fff; }
+.process { margin-top:18px; animation: tkRise .9s cubic-bezier(.2,.8,.2,1) .5s both; }
+.process span { color:rgba(255,255,255,.6); }
+
+/* Right: one clean white panel, no boxes */
+.bookingPanel { padding:clamp(20px,3vw,44px) clamp(20px,4vw,64px) clamp(16px,2vw,28px); gap:16px; background:#fff; }
+.stepper { padding:0 0 16px; background:transparent; border-radius:0; border-bottom:1px solid #ececec; }
+.stepper li button { padding-left:0; }
+.stepperActive button { background:transparent !important; }
+.stepperDone button:hover { background:transparent !important; }
+.stepper small { padding-right:0; }
+.acceptedToast { right:0; }
+.panelSection, .legalPanel { padding:0; background:transparent; border-radius:0; box-shadow:none; }
+.step[data-booking-step="1"] .panelSection { align-self:start; }
+.stepFooter { padding:16px 0 0; background:#fff; border-radius:0; border-top:1px solid #ececec; }
+.bankTransferBanner { background:#f6f6f6; }
+.step .sectionLabel { font-size:28px; letter-spacing:-.03em; margin-bottom:20px; }
+.selectedDate { background:#f6f6f6; }
+
+@keyframes tkKenBurns { from { transform:scale(1); } to { transform:scale(1.08); } }
+
+@media (max-width:980px) {
+  .bookingHero { grid-template-columns:1fr; height:auto; }
+  .editorial { min-height:300px; height:auto; padding:24px 16px; }
+  .editorial h1 { font-size:38px; }
+  .intro, .process { display:none; }
+  .stepSummary { margin-top:16px; }
+  .bookingPanel { padding:20px 16px 28px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .bookingFilm, .kicker, .editorial h1, .intro, .stepSummary, .process { animation:none !important; }
+}
+.bookingFilm { aspect-ratio:auto !important; width:100% !important; height:100% !important; min-height:0 !important; }
+.bookingFilm video { position:absolute; inset:0; }
+.stepper li button span{white-space:nowrap}@media(max-width:1280px){.stepper li:not(.stepperActive) button span{display:none}}
+@media (min-width:981px) {
+  .bookingPanel { padding-top:clamp(14px,2.4vh,32px); padding-bottom:clamp(12px,2vh,24px); gap:clamp(8px,1.4vh,16px); }
+  .stepper { padding-bottom:clamp(8px,1.4vh,16px); }
+  .step .sectionLabel { font-size:clamp(20px,2.6vh,28px); margin-bottom:clamp(8px,1.4vh,20px); }
+  .stepFooter { padding-top:clamp(10px,1.4vh,16px); }
+  .stepBack, .stepNext { min-height:clamp(40px,5vh,48px); }
+}
+
+/* Step 4 fit: send button lives in the bottom bar */
+@media (min-width:981px) {
+  .step[data-booking-step="3"].stepActive { grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:20px; }
+  .step[data-booking-step="3"] .legalPanel { grid-row:1; }
+  .step[data-booking-step="3"] .bankTransferBanner { grid-row:1; grid-column:2; }
+  .step[data-booking-step="3"] .stepFooter { grid-row:3; grid-column:1 / -1; }
+  .step[data-booking-step="3"] .submit {
+    grid-row:3; grid-column:1 / -1; justify-self:end; align-self:end; z-index:3;
+    position:sticky; bottom:0;
+    width:auto; max-width:calc(100% - 150px); min-height:clamp(40px,5vh,48px);
+    margin:0; padding:0 26px; font-size:14px; white-space:normal; line-height:1.25;
+  }
+  .step[data-booking-step="3"] .legalHeading strong { font-size:20px; font-weight:300; }
+  .step[data-booking-step="3"] .legalConsent { font-size:12.5px; line-height:1.45; padding:10px 12px; }
+  .step[data-booking-step="3"] .legalNotice { font-size:11.5px; line-height:1.45; }
+  .step[data-booking-step="3"] .bankTransferBanner { padding:16px; gap:10px; }
+  .step[data-booking-step="3"] .p24OfficialBanner { padding:10px 12px; }
+  .step[data-booking-step="3"] .p24LogoWrap { flex-basis:76px; width:76px; }
+  .step[data-booking-step="3"] .p24LogoWrap img { width:76px; }
+  .step[data-booking-step="3"] .p24OfficialCopy small { display:none; }
+  .step[data-booking-step="3"] .p24OfficialCopy strong { font-size:12px; }
+  .step[data-booking-step="3"] .bankTransferHeading span { font-size:12px; }
+  .step[data-booking-step="3"] .bankTransferHeading strong { font-size:18px; }
+  .step[data-booking-step="3"] .bankTransferHeading p { font-size:12px; }
+  .step[data-booking-step="3"] .paymentMethods span { padding:4px 10px; font-size:11px; }
+}
+.stepperAccepted { display:none; }
+@media (min-width:1600px) { .stepperAccepted { display:inline-block; } }
+
+/* No frame around the form panel */
+.bookingPanel { border:0 !important; border-radius:0 !important; box-shadow:none !important; outline:0 !important; }
+
+/* Slim send button, every width */
+.submit, .step[data-booking-step="3"] .submit {
+  height:auto !important; min-height:46px !important;
+  padding:12px 26px !important;
+  font-size:14px !important; line-height:1.3 !important; font-weight:400 !important;
+  border-radius:999px !important;
+  box-shadow:0 8px 20px rgba(0,0,0,.12) !important;
+  aspect-ratio:auto !important;
+}
+.submit:disabled { box-shadow:none !important; background:#d9d9d9 !important; color:#fff !important; }
+@media (max-width:980px) {
+  .step[data-booking-step="3"] .submit { width:100% !important; justify-self:stretch; }
+}
+@media (max-width:980px) {
+  .editorial { min-height:0; padding:18px 16px 16px; }
+  .bookingFilm span, .kicker { display:none; }
+  .editorial h1 { font-size:32px; }
+  .stepSummary { margin-top:12px; padding:2px 14px; }
+  .stepSummary > div { padding:8px 0; font-size:13px; }
+  .stepSummaryTotal dd { font-size:18px; }
+  .bookingPanel { padding-top:14px; }
+  .step .sectionLabel { display:none; }
+  .stepFooter { margin:0 -16px; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); box-shadow:0 -8px 24px rgba(0,0,0,.06); }
+}
+
+/* Phone: the photo + summary bar stays pinned under the header and gets slimmer on scroll */
+@media (max-width:980px) {
+  .bookingHero { overflow:visible !important; }
+  .editorial {
+    position:sticky !important; top:68px; z-index:20;
+    box-shadow:0 10px 24px rgba(0,0,0,.12);
+  }
+  .editorial h1 { overflow:hidden; max-height:60px; transform-origin:left bottom; }
+  @supports (animation-timeline: scroll()) {
+    .editorial { animation:tkBarSlim linear both; animation-timeline:scroll(root); animation-range:0 180px; }
+    .editorial h1 { animation:tkTitleHide linear both; animation-timeline:scroll(root); animation-range:0 140px; }
+    .stepSummary > div { animation:tkRowSlim linear both; animation-timeline:scroll(root); animation-range:0 180px; }
+  }
+}
+@media (max-width:600px) { .editorial { top:68px; } }
+@keyframes tkBarSlim { from { padding-top:18px; padding-bottom:16px; } to { padding-top:10px; padding-bottom:10px; } }
+@keyframes tkTitleHide { from { max-height:60px; opacity:1; margin-bottom:0; } to { max-height:0; opacity:0; margin-bottom:-12px; } }
+@keyframes tkRowSlim { from { padding-top:8px; padding-bottom:8px; } to { padding-top:5px; padding-bottom:5px; } }
+
+/* Step transitions: individual enter + exit, direction-aware */
+.stepLeaving { pointer-events:none; animation:tkStepOut .24s cubic-bezier(.4,0,.2,1) both !important; }
+.stepLeaving > * { animation:none !important; }
+.bookingPanel[data-direction="back"] .stepActive { animation-name:tkStepInBack; }
+.bookingPanel[data-direction="back"] .stepLeaving { animation-name:tkStepOutBack !important; }
+@keyframes tkStepOut { to { opacity:0; transform:translateX(-22px); filter:blur(2px); } }
+@keyframes tkStepOutBack { to { opacity:0; transform:translateX(22px); filter:blur(2px); } }
+@keyframes tkStepInBack { from { opacity:0; transform:translateX(-26px); } to { opacity:1; transform:none; } }
+
+/* Availability suggestions modal */
+.availabilityOverlay { animation:tkAvFade .35s ease both; }
+.availabilityModal { animation:tkAvIn .5s cubic-bezier(.2,.9,.25,1.1) both; }
+.availabilityOverlay[data-closing] { animation:tkAvFadeOut .32s ease both; pointer-events:none; }
+.availabilityOverlay[data-closing] .availabilityModal { animation:tkAvOut .3s ease both; }
+@keyframes tkAvFade { from { opacity:0; } to { opacity:1; } }
+@keyframes tkAvFadeOut { to { opacity:0; } }
+@keyframes tkAvIn { from { opacity:0; transform:translateY(24px) scale(.97); } to { opacity:1; transform:none; } }
+@keyframes tkAvOut { to { opacity:0; transform:translateY(16px) scale(.98); } }
+
+/* ===== Step 2 "Goście": one calm column — counters side by side, light summary strip ===== */
+.step[data-booking-step="1"].stepActive { display:flex; flex-direction:column; gap:14px; }
+.step[data-booking-step="1"] .panelSection { padding:0; }
+.step[data-booking-step="1"] .counterGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.step[data-booking-step="1"] .counterCard {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  min-height:clamp(72px,10vh,92px); padding:16px 18px 16px 22px;
+  background:#f6f6f6; border:1px solid transparent; border-radius:20px;
+  transition:border-color .25s ease, background .25s ease;
+}
+.step[data-booking-step="1"] .counterCard:hover { background:#fff; border-color:#e6e6e6; }
+.step[data-booking-step="1"] .counterCard > span { color:#1f1f1f; font-size:16px; }
+.step[data-booking-step="1"] .counterControl { gap:16px; }
+.step[data-booking-step="1"] .counterControl strong { min-width:28px; font-size:24px; font-weight:300; letter-spacing:-.02em; }
+.step[data-booking-step="1"] .counterControl button { width:42px; height:42px; background:#fff; }
+
+/* Summary card: light, horizontal, everything aligned */
+.step[data-booking-step="1"] .priceCard {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end;
+  grid-template-areas:"label label" "total pills" "discount discount" "info info" "extras extras";
+  column-gap:20px; row-gap:0;
+  padding:clamp(18px,2.4vh,26px) 24px; color:#1f1f1f;
+  background:#fff; border:1px solid #ececec; border-radius:22px; box-shadow:0 10px 30px rgba(0,0,0,.04);
+}
+.step[data-booking-step="1"] .priceLabel { grid-area:label; margin:0 0 4px; color:#8a8a8a; font-size:13px; }
+.step[data-booking-step="1"] .totalPrice { grid-area:total; color:#1f1f1f; font-size:clamp(36px,5vh,52px); line-height:1; }
+.step[data-booking-step="1"] .priceCard .pricePills { grid-area:pills; justify-content:flex-end; margin:0; padding-bottom:4px; }
+.step[data-booking-step="1"] .priceCard .pricePills span { color:#5f5f5f; background:#f6f6f6; border:0; font-size:12px; padding:7px 12px; }
+.step[data-booking-step="1"] .priceCard .pricePills b { color:#1f1f1f; font-weight:500; }
+.step[data-booking-step="1"] .discountBox {
+  grid-area:discount; display:flex; align-items:center; gap:14px;
+  margin:clamp(12px,2vh,20px) 0 0; padding:10px 10px 10px 18px;
+  background:#f6f6f6; border-radius:999px;
+}
+.step[data-booking-step="1"] .discountLabel { flex:0 0 auto; color:#5f5f5f; font-size:13px; margin:0; }
+.step[data-booking-step="1"] .discountRow { flex:1 1 auto; display:flex; gap:8px; margin:0; }
+.step[data-booking-step="1"] .discountInput { flex:1 1 auto; min-height:40px; color:#1f1f1f; background:#fff; border:1px solid #e6e6e6; }
+.step[data-booking-step="1"] .discountInput::placeholder { color:#9a9a9a; }
+.step[data-booking-step="1"] .discountButton { min-height:40px; background:#1f1f1f; color:#fff; border-color:#1f1f1f; }
+.step[data-booking-step="1"] .discountButton:hover:not(:disabled) { background:#3a3a3a; }
+.step[data-booking-step="1"] .discountFeedback { flex-basis:100%; margin:0; color:#1e6b3a; font-size:12px; }
+.step[data-booking-step="1"] .discountFeedbackError { color:#b42318; }
+.step[data-booking-step="1"] .paymentInfo,
+.step[data-booking-step="1"] .onsiteExtrasNotice { margin:10px 0 0; padding:0 0 0 18px; border:0 !important; color:#8a8a8a; font-size:12px; line-height:1.5; position:relative; }
+.step[data-booking-step="1"] .paymentInfo { grid-area:info; margin-top:clamp(10px,1.6vh,16px); }
+.step[data-booking-step="1"] .onsiteExtrasNotice { grid-area:extras; margin-top:4px; }
+.step[data-booking-step="1"] :is(.paymentInfo, .onsiteExtrasNotice)::before { content:""; position:absolute; left:4px; top:.55em; width:5px; height:5px; border-radius:999px; background:#cfcfcf; }
+.step[data-booking-step="1"] .priceCard .warning { grid-column:1 / -1; margin-top:10px; color:#b42318; background:#fdf1f0; padding:10px 14px; }
+.step[data-booking-step="1"] .stepFooter { margin-top:auto; }
+
+@media (max-width:980px) {
+  .step[data-booking-step="1"] .counterGrid { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:600px) {
+  .step[data-booking-step="1"] .counterGrid { grid-template-columns:1fr; gap:10px; }
+  .step[data-booking-step="1"] .counterCard { min-height:68px; padding:12px 14px 12px 18px; }
+  .step[data-booking-step="1"] .priceCard { grid-template-columns:1fr; grid-template-areas:"label" "total" "pills" "discount" "info" "extras"; padding:18px; }
+  .step[data-booking-step="1"] .priceCard .pricePills { justify-content:flex-start; margin-top:10px; }
+  .step[data-booking-step="1"] .discountBox { flex-wrap:wrap; border-radius:18px; padding:12px; gap:8px; }
+}
+
+/* ===== Motion v2: softer, layered step transitions ===== */
+.stepActive { animation:tkStepEnter .75s cubic-bezier(.16,1,.3,1) both; }
+.stepActive > * { animation:tkStepChild .8s cubic-bezier(.16,1,.3,1) both; }
+.stepActive > *:nth-child(1) { animation-delay:.04s; }
+.stepActive > *:nth-child(2) { animation-delay:.11s; }
+.stepActive > *:nth-child(3) { animation-delay:.18s; }
+.stepActive > *:nth-child(4) { animation-delay:.25s; }
+.stepActive > *:nth-child(5) { animation-delay:.32s; }
+.bookingPanel[data-direction="back"] .stepActive { animation-name:tkStepEnterBack; }
+.stepLeaving { animation:tkStepLeave .3s cubic-bezier(.4,0,.2,1) both !important; }
+.bookingPanel[data-direction="back"] .stepLeaving { animation-name:tkStepLeaveBack !important; }
+@keyframes tkStepEnter { from { opacity:0; transform:translateY(18px); filter:blur(6px); } to { opacity:1; transform:none; filter:blur(0); } }
+@keyframes tkStepEnterBack { from { opacity:0; transform:translateY(-14px); filter:blur(6px); } to { opacity:1; transform:none; filter:blur(0); } }
+@keyframes tkStepChild { from { opacity:0; transform:translateY(14px) scale(.985); } to { opacity:1; transform:none; } }
+@keyframes tkStepLeave { to { opacity:0; transform:translateY(-10px) scale(.99); filter:blur(4px); } }
+@keyframes tkStepLeaveBack { to { opacity:0; transform:translateY(10px) scale(.99); filter:blur(4px); } }
+
+/* Progress line under the stepper fills as you go */
+.stepper::after {
+  content:""; position:absolute; left:0; bottom:-1px; height:2px; width:0;
+  background:#1f1f1f; border-radius:2px;
+  transition:width .8s cubic-bezier(.16,1,.3,1);
+}
+.bookingPanel[data-step="0"] .stepper::after { width:25%; }
+.bookingPanel[data-step="1"] .stepper::after { width:50%; }
+.bookingPanel[data-step="2"] .stepper::after { width:75%; }
+.bookingPanel[data-step="3"] .stepper::after { width:100%; }
+.stepper li i { transition:background .5s ease, color .5s ease, transform .5s cubic-bezier(.34,1.56,.64,1); }
+
+/* Numbers roll in when they change */
+.countValue, .totalPrice { display:inline-block; animation:tkNumberIn .45s cubic-bezier(.16,1,.3,1) both; }
+@keyframes tkNumberIn { from { opacity:0; transform:translateY(40%); filter:blur(3px); } to { opacity:1; transform:none; filter:blur(0); } }
+
+/* Buttons: gentle lift and press */
+.stepNext, .stepBack, .counterControl button, .discountButton { transition:transform .35s cubic-bezier(.34,1.56,.64,1), background .25s ease, color .25s ease, border-color .25s ease, box-shadow .35s ease; }
+.stepNext:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 14px 30px rgba(0,0,0,.18); }
+.counterControl button:active:not(:disabled), .stepNext:active:not(:disabled), .stepBack:active { transform:scale(.94); }
+
+@media (prefers-reduced-motion:reduce) {
+  .stepActive, .stepActive > *, .stepLeaving, .countValue, .totalPrice { animation:none !important; }
+  .stepper::after { transition:none; }
+}
+
+/* Goście: symmetric — full-width blocks, equal columns, content centred between stepper and footer */
+.step[data-booking-step="1"] .panelSection { align-self:stretch !important; width:100%; margin-top:auto; }
+.step[data-booking-step="1"] .priceCard { align-self:stretch; width:100%; }
+.step[data-booking-step="1"] .counterGrid { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+.step[data-booking-step="1"] .counterCard { width:100%; }
+.step[data-booking-step="1"] .sectionLabel { display:block; text-align:left; margin-bottom:14px; }
+.step[data-booking-step="1"] .stepFooter { margin-top:auto; }
+@media (max-width:980px) { .step[data-booking-step="1"] .panelSection { margin-top:0; } }
+@media (max-width:600px) { .step[data-booking-step="1"] .counterGrid { grid-template-columns:1fr !important; } }
+
+/* ===== Package booking card (redesign 2026-11): compact, light, terms on demand ===== */
+.packageNotice[data-package-card] { display: grid; gap: 10px; margin: 0 0 18px; padding: 18px 20px; border: 1px solid #ececea; border-radius: 20px; background: #f6f6f4; color: #1f1f1f; animation: tkPkIn .6s cubic-bezier(.16,1,.3,1) backwards; }
+.packageNotice[data-package-card] > span { justify-self: start; display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border: 1px solid #e0e0de; border-radius: 999px; background: #fff; color: #5f5f5f; font-size: 12px; }
+.packageNotice[data-package-card] > strong { font-size: clamp(22px, 2.2vw, 28px); font-weight: 400; line-height: 1.1; letter-spacing: -.03em; color: #1f1f1f; }
+.packageFacts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.packageFacts li { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: #fff; color: #3d3d3d; font-size: 13px; white-space: nowrap; }
+.packageFacts li[data-price] { background: #1f1f1f; color: #fff; }
+.packageTerms { border-top: 1px solid #e6e6e4; padding-top: 8px; }
+.packageTerms summary { display: flex; align-items: center; justify-content: space-between; min-height: 32px; color: #3d3d3d; font-size: 13.5px; cursor: pointer; list-style: none; }
+.packageTerms summary::-webkit-details-marker { display: none; }
+.packageTerms summary::after { content: "+"; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; font-size: 15px; transition: transform .35s cubic-bezier(.16,1,.3,1); }
+.packageTerms[open] summary::after { transform: rotate(45deg); }
+.packageTerms p { margin: 6px 0 2px; color: #5f5f5f; font-size: 13.5px; line-height: 1.65; white-space: pre-line; animation: tkPkIn .45s cubic-bezier(.16,1,.3,1) backwards; }
+@keyframes tkPkIn { from { opacity: 0; transform: translateY(6px); } }
+@media (max-width: 700px) {
+  .packageNotice[data-package-card] { padding: 14px 16px; gap: 8px; }
+  .packageFacts li { min-height: 28px; padding: 0 10px; font-size: 12.5px; }
+}
+
+/* Package card lives on the video panel (left), so the calendar keeps its full height */
+.editorial .packageNotice[data-package-card] { max-width:460px; margin:22px 0 0; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.1); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:#fff; animation: tkRise .9s cubic-bezier(.2,.8,.2,1) .35s both; }
+.editorial .packageNotice[data-package-card] > span { border-color:rgba(255,255,255,.3); background:transparent; color:rgba(255,255,255,.8); }
+.editorial .packageNotice[data-package-card] > strong { color:#fff; }
+.editorial .packageFacts li { background:rgba(255,255,255,.14); color:#fff; }
+.editorial .packageFacts li[data-price] { background:#fff; color:#1f1f1f; }
+.editorial .packageTerms { border-top-color:rgba(255,255,255,.18); }
+.editorial .packageTerms summary { color:rgba(255,255,255,.85); }
+.editorial .packageTerms summary::after { background:rgba(255,255,255,.16); color:#fff; }
+.editorial .packageTerms p { color:rgba(255,255,255,.8); max-height:30vh; overflow:auto; }
+.editorial:has([data-package-card]) .intro { display:none; }
+.editorial:has([data-package-card]) .stepSummary { margin-top:12px; }
+@media (max-width:980px) {
+  .editorial .packageNotice[data-package-card] { margin-top:14px; padding:12px 14px; gap:8px; }
+  .editorial .packageNotice[data-package-card] > strong { font-size:20px; }
+  .editorial .packageFacts { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:14px; }
+  .editorial .packageFacts::-webkit-scrollbar { display:none; }
+}
+
+/* Package terms as separate points */
+.packageTermList { display:grid; gap:6px; margin:8px 0 2px; padding:0; list-style:none; max-height:34vh; overflow:auto; animation: tkPkIn .45s cubic-bezier(.16,1,.3,1) backwards; }
+.packageTermList li { display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:start; padding:9px 12px; border-radius:12px; background:#fff; color:#3d3d3d; font-size:13.5px; line-height:1.45; }
+.packageTermList li::before { content:"✓"; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#1f1f1f; color:#fff; font-size:11px; }
+.editorial .packageTermList li { background:rgba(255,255,255,.12); color:#fff; }
+.editorial .packageTermList li::before { background:#fff; color:#1f1f1f; }
+/* keep the video panel within one screen in package mode */
+.editorial:has([data-package-card]) h1 { font-size:clamp(36px,3.4vw,54px); }
+.editorial:has(.packageTerms[open]) .stepSummary,
+.editorial:has(.packageTerms[open]) .process { display:none; }
+.editorial .packageTermList { gap:5px; max-height:40vh; }
+.editorial .packageTermList li { padding:8px 10px; }
+@media (max-width:980px) { .editorial .packageFacts { flex-wrap:wrap; overflow:visible; margin-right:0; padding-right:0; } }
+
+/* ===== "Sending request" screen styled like the site intro ===== */
+.sendingIntro { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; overflow: hidden; color: #fff; background: #121212; animation: tkSendIn .6s cubic-bezier(.22,1,.36,1) both; }
+.sendingIntroFilm { position: absolute; inset: 0; }
+.sendingIntroFilm video { width: 100%; height: 100%; object-fit: cover; will-change: transform; animation: tkSendDrift 12s cubic-bezier(.22,1,.36,1) both; }
+.sendingIntroVeil { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, rgba(10,10,10,.42), rgba(10,10,10,.86)); }
+.sendingIntroCenter { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 0 24px; text-align: center; }
+.sendingIntroLogo { display: block; width: clamp(170px, 20vw, 250px); aspect-ratio: 135.32 / 33.4; background: url(/tokama-logo.svg) center / contain no-repeat; filter: brightness(0) invert(1); animation: tkSendRise 1s cubic-bezier(.2,.8,.2,1) .1s both; }
+.sendingIntroLine { position: relative; display: block; width: 140px; height: 1px; margin: 26px 0 22px; overflow: hidden; background: rgba(255,255,255,.22); }
+.sendingIntroLine i { position: absolute; inset: 0; width: 40%; background: #fff; animation: tkSendLine 1.6s cubic-bezier(.65,0,.35,1) infinite; }
+.sendingIntroKicker { margin: 0 0 14px; color: rgba(255,255,255,.7); font-size: 13px; letter-spacing: .02em; animation: tkSendFade .8s ease .5s both; }
+.sendingIntroTitle { margin: 0; overflow: hidden; font-size: clamp(36px, 5.4vw, 76px); font-weight: 300; line-height: 1.05; letter-spacing: -.045em; }
+.sendingIntroTitle span { display: block; overflow: hidden; }
+.sendingIntroTitle b { display: block; font-weight: inherit; animation: tkSendTitle 1s cubic-bezier(.2,.8,.2,1) .55s both; }
+.sendingIntroText { max-width: 420px; margin: 18px 0 0; color: rgba(255,255,255,.72); font-size: 15.5px; line-height: 1.6; animation: tkSendFade .8s ease .9s both; }
+@keyframes tkSendIn { from { opacity: 0; } }
+@keyframes tkSendDrift { from { transform: scale3d(1.14,1.14,1); } to { transform: scale3d(1.03,1.03,1); } }
+@keyframes tkSendRise { from { opacity: 0; transform: translate3d(0,14px,0) scale(.96); } }
+@keyframes tkSendLine { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes tkSendFade { from { opacity: 0; } }
+@keyframes tkSendTitle { from { transform: translate3d(0,110%,0); } }
+@media (prefers-reduced-motion: reduce) { .sendingIntro, .sendingIntro * { animation: none !important; } }
+
+/* ===== "Request sent" screen — same look as "Płatność przyjęta" ===== */
+.page:has(> .successScreen) { padding: calc(var(--tokama-header-height, 84px) + 20px) var(--tk-gutter, 20px) 40px !important; background: #fff; }
+.successScreen:not(.sendingScreen) { display: grid !important; place-items: center; width: min(100%, 1320px); min-height: min(78svh, 760px) !important; margin: 0 auto; padding: clamp(20px, 4vw, 56px) !important; border-radius: 28px; background: linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,.25)), url("/desktop/footer.png") center / cover no-repeat, #1f2a26 !important; animation: tkSendIn .6s cubic-bezier(.22,1,.36,1) both; }
+.successScreen:not(.sendingScreen) .successCard { width: min(100%, 560px); padding: clamp(32px, 5vw, 52px) clamp(24px, 4vw, 44px) !important; border: 0 !important; border-radius: 26px !important; background: #fff !important; box-shadow: 0 30px 80px rgba(0,0,0,.25); text-align: center; animation: tkSendRise .8s cubic-bezier(.22,1,.36,1) .1s both; }
+.successScreen:not(.sendingScreen) .successMarkWrap { display: grid; place-items: center; margin: 0 0 22px; }
+.successScreen:not(.sendingScreen) .successMark { position: relative; display: grid; place-items: center; width: 72px !important; height: 72px !important; border: 0 !important; border-radius: 50% !important; background: #1f1f1f !important; animation: tkReqPop .7s cubic-bezier(.34,1.56,.64,1) .3s backwards; }
+.successScreen:not(.sendingScreen) .successMark span { position: static !important; display: block; width: 26px !important; height: 14px !important; border: 0 !important; border-left: 2.5px solid #fff !important; border-bottom: 2.5px solid #fff !important; transform: translateY(-3px) rotate(-45deg) !important; clip-path: inset(0 100% 0 0); animation: tkReqTick .5s cubic-bezier(.65,0,.35,1) .75s forwards !important; }
+.successScreen:not(.sendingScreen) .successKicker { display: inline-flex; align-items: center; min-height: 26px; margin: 0 0 14px !important; padding: 0 11px; border: 1px solid #e2e2e0; border-radius: 999px; color: #5f5f5f !important; font-size: 12.5px !important; letter-spacing: .01em !important; text-transform: none !important; }
+.successScreen:not(.sendingScreen) .successTitle { margin: 0 auto !important; max-width: 16ch; color: #1f1f1f; font-size: clamp(30px, 3.6vw, 46px) !important; font-weight: 300 !important; line-height: 1.08 !important; letter-spacing: -.04em !important; text-wrap: balance; }
+.successScreen:not(.sendingScreen) .successReservationCode { display: grid !important; gap: 4px; width: 100%; margin: 24px 0 0 !important; padding: 16px 20px !important; border: 0 !important; border-radius: 16px !important; background: #f6f6f4 !important; }
+.successScreen:not(.sendingScreen) .successReservationCode span { color: #7a7a7a !important; font-size: 12.5px !important; letter-spacing: 0 !important; text-transform: none !important; }
+.successScreen:not(.sendingScreen) .successReservationCode strong { color: #1f1f1f; font-size: 24px !important; font-weight: 400 !important; letter-spacing: .04em !important; }
+.successScreen:not(.sendingScreen) .successText { max-width: 40ch; margin: 18px auto 0 !important; color: #5f5f5f !important; font-size: 15px !important; line-height: 1.6 !important; }
+.successScreen:not(.sendingScreen) .successActions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 26px !important; }
+.successScreen:not(.sendingScreen) .successActions a { display: inline-flex !important; align-items: center; justify-content: center; min-height: 50px !important; padding: 0 16px !important; border: 1px solid #dcdcda !important; border-radius: 999px !important; background: #fff !important; color: #1f1f1f !important; font-size: 14.5px !important; text-decoration: none; transition: background .2s, color .2s, transform .35s cubic-bezier(.16,1,.3,1); }
+.successScreen:not(.sendingScreen) .successActions a.successPrimary { border-color: #1f1f1f !important; background: #1f1f1f !important; color: #fff !important; }
+.successScreen:not(.sendingScreen) .successActions a:hover { transform: translateY(-2px); }
+@keyframes tkReqPop { from { opacity: 0; transform: scale(.4); } }
+@keyframes tkReqTick { to { clip-path: inset(0 0 0 0); } }
+@media (max-width: 640px) {
+  .page:has(> .successScreen) { padding: calc(var(--tokama-header-height, 72px) + 12px) var(--tk-gutter, 12px) 24px !important; }
+  .successScreen:not(.sendingScreen) { min-height: 72svh !important; border-radius: 22px; padding: 14px !important; }
+  .successScreen:not(.sendingScreen) .successActions { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .successScreen .successMark, .successScreen .successMark span { animation: none !important; clip-path: none; } }
+.successScreen:not(.sendingScreen) { position: relative !important; inset: auto !important; z-index: auto !important; height: auto !important; }
+.page:has(> .successScreen:not(.sendingScreen)) { padding-top: 20px !important; }
+
+/* Consistent with payment: the sending screen drops in like a blind, the result is revealed as it rolls up */
+.sendingIntro { animation: tkBlindDown .8s cubic-bezier(.76,0,.24,1) both; }
+@keyframes tkBlindDown { from { transform: translate3d(0,-100%,0); } to { transform: translate3d(0,0,0); } }
+.page:has(> .successScreen:not(.sendingScreen))::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #121212; pointer-events: none; animation: tkBlindUp 1s cubic-bezier(.76,0,.24,1) .05s both; }
+@keyframes tkBlindUp { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,-100%,0); } }
+.successScreen:not(.sendingScreen) .successCard { animation-delay: .55s !important; }
+.successScreen:not(.sendingScreen) .successMark { animation-delay: .85s !important; }
+.successScreen:not(.sendingScreen) .successMark span { animation-delay: 1.25s !important; }
+@media (prefers-reduced-motion: reduce) { .sendingIntro, .page::after { animation: none !important; } .page:has(> .successScreen)::after { display: none; } }

@@ -19,11 +19,11 @@
 .sectionLabel,
 .number {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.005em;
   line-height: 1.3;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .eyebrow,
@@ -45,7 +45,7 @@
 }
 
 .title em {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-weight: 400;
 }
 

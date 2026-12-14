@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { usePresence } from "@/components/system/usePresence";
 import styles from "./Gallery.module.css";
 
 type GalleryImage = {
@@ -19,6 +20,9 @@ export default function GalleryClient({
   images,
 }: GalleryClientProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const lightboxPresence = usePresence(activeIndex !== null, 320);
+  const [shownIndex, setShownIndex] = useState(0);
+  if (activeIndex !== null && activeIndex !== shownIndex) setShownIndex(activeIndex);
 
   function closeLightbox() {
     setActiveIndex(null);
@@ -87,8 +91,9 @@ export default function GalleryClient({
         ))}
       </section>
 
-      {activeIndex !== null && (
+      {lightboxPresence.mounted && (
         <div
+          data-closing={lightboxPresence.closing || undefined}
           className={styles.lightbox}
           role="dialog"
           aria-modal="true"
@@ -121,8 +126,8 @@ export default function GalleryClient({
             onClick={(event) => event.stopPropagation()}
           >
             <Image
-              src={images[activeIndex].src}
-              alt={images[activeIndex].alt}
+              src={images[shownIndex].src}
+              alt={images[shownIndex].alt}
               fill
               priority
               sizes="100vw"
@@ -131,9 +136,9 @@ export default function GalleryClient({
           </div>
 
           <div className={styles.lightboxCaption}>
-            <span>{images[activeIndex].category}</span>
+            <span>{images[shownIndex].category}</span>
             <span>
-              {String(activeIndex + 1).padStart(2, "0")} /{" "}
+              {String(shownIndex + 1).padStart(2, "0")} /{" "}
               {String(images.length).padStart(2, "0")}
             </span>
           </div>

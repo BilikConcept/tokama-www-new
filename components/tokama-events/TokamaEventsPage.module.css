@@ -30,7 +30,7 @@
 .details h2,
 .inquiry h2 {
   margin: 0;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-weight: 400;
   font-size: clamp(28px, calc(23.38px + 1.233vw), 36px);
   line-height: 1.1;
@@ -41,7 +41,7 @@
 .showcase h2 em,
 .details h2 em,
 .inquiry h2 em {
-  font-style: italic;
+  font-style: normal;
 }
 
 .intro p,
@@ -52,7 +52,7 @@
 .formFooter p {
   margin: 22px 0 0;
   max-width: 36rem;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-weight: 400;
   font-size: clamp(14px, calc(12.84px + 0.308vw), 16px);
   line-height: 1.2;
@@ -104,7 +104,7 @@
 }
 
 .showcase p {
-  color: #fffffe;
+  color: #ffffff;
 }
 
 .contactButton,
@@ -346,3 +346,7 @@
   color: #111;
   background: #fff;
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.contactButton,.inquiryButton{border-radius:999px}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}

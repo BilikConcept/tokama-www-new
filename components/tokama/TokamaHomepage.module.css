@@ -56,10 +56,10 @@
 .nav a,
 .language,
 .headerBooking {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .actions {
@@ -119,10 +119,10 @@
 .kicker,
 .label {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .kicker {
@@ -148,7 +148,7 @@
 .splitCopy h2 em,
 .relax h2 em,
 .eventsCopy h2 em {
-  font-style: italic;
+  font-style: normal;
 }
 
 .heroText {
@@ -175,11 +175,11 @@
   min-height: 58px;
   padding: 0 29px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.005em;
   text-decoration: none;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .lightButton {
@@ -270,11 +270,11 @@
   padding-bottom: 8px;
   color: #111111;
   border-bottom: 1px solid #111111;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.005em;
   text-decoration: none;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .textLink span {
@@ -474,3 +474,7 @@
     margin-top: 20px;
   }
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.darkButton,.lightButton,.outlineButton{border-radius:999px}
+.eventsMedia,.media,.relaxMedia{border-radius:var(--tk-radius,16px)}

@@ -47,7 +47,7 @@ export async function POST(request: Request, context: RouteContext) {
       .eq("id", user.id)
       .single();
 
-    if (profileError || !profile?.is_active) {
+    if (profileError || !profile?.is_active || profile?.role === "housekeeper") {
       console.log("[TOKAMA cash-on-arrival] No active profile", profileError?.message);
 
       return NextResponse.json(

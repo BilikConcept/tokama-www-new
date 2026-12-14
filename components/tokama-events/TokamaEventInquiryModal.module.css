@@ -57,7 +57,7 @@
 
 .intro h2 {
   margin: 0;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(28px, calc(23.38px + 1.233vw), 36px);
   font-weight: 400;
   line-height: 1.1;
@@ -65,7 +65,7 @@
 }
 
 .intro h2 em {
-  font-style: italic;
+  font-style: normal;
 }
 
 .intro p {
@@ -216,3 +216,18 @@
     grid-column: auto;
   }
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.panel{border-radius:var(--tk-radius,16px)}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}
+
+/* Event inquiry: backdrop blurs in, panel slides up; reverse on close */
+.backdrop { animation:tkEvBack .4s ease both; }
+.panel { border-radius:24px; animation:tkEvIn .55s cubic-bezier(.2,.8,.2,1) both; }
+.backdrop[data-closing] { animation:tkEvBackOut .34s ease both; pointer-events:none; }
+.backdrop[data-closing] .panel { animation:tkEvOut .3s cubic-bezier(.4,0,.2,1) both; }
+@keyframes tkEvBack { from { opacity:0; backdrop-filter:blur(0); } to { opacity:1; } }
+@keyframes tkEvBackOut { to { opacity:0; } }
+@keyframes tkEvIn { from { opacity:0; transform:translateY(36px); } to { opacity:1; transform:none; } }
+@keyframes tkEvOut { to { opacity:0; transform:translateY(24px); } }
+@media (prefers-reduced-motion:reduce) { .backdrop, .panel { animation:none !important; } }

@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { TokamaArrow } from "../tokama-site/TokamaArrow";
 import styles from "./TokamaHome.module.css";
+import { usePresence } from "../system/usePresence";
+import { TokamaDateRangePicker } from "../tokama/booking/TokamaDateRangePicker";
+import { createPortal } from "react-dom";
+import { isRangeAvailable, type NightSignal } from "@/lib/tokama/rangeAvailability";
 
 
 /* Interior slideshow data */
@@ -28,11 +33,15 @@ export type HomePackage = {
   eyebrow: string;
   shortDescription: string;
   priceCents: number | null;
+  regularPriceCents?: number | null;
   currency: string;
   heroUrl: string | null;
   heroKind: "image" | "video" | null;
   heroAlt: string;
 };
+
+const isChristmasPackage = (item: HomePackage) =>
+  /święt|swiet|christmas|bożego|bozego|wigili/i.test(`${item.slug} ${item.name} ${item.eyebrow}`);
 
 export type HomeArticle = {
   slug: string;
@@ -85,40 +94,8 @@ const copy = {
   },
 } as const;
 
-function toDateKey(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 function fromDateKey(value: string) {
   return new Date(`${value}T12:00:00`);
-}
-
-function startOfMonth(date: Date) {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
-}
-
-function addMonths(date: Date, amount: number) {
-  return new Date(date.getFullYear(), date.getMonth() + amount, 1);
-}
-
-function getCalendarDays(month: Date) {
-  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
-  const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0);
-  const offset = (firstDay.getDay() + 6) % 7;
-  const days: Array<Date | null> = [];
-
-  for (let index = 0; index < offset; index += 1) days.push(null);
-
-  for (let day = 1; day <= lastDay.getDate(); day += 1) {
-    days.push(new Date(month.getFullYear(), month.getMonth(), day));
-  }
-
-  while (days.length % 7 !== 0) days.push(null);
-
-  return days;
 }
 
 function formatDate(value: string, locale: Locale) {
@@ -178,8 +155,13 @@ export function TokamaHome({ locale, packages = [], latestArticle = null }: { lo
   const t = copy[locale];
   const bookHref = locale === "pl" ? "/rezerwacja" : "/en/book";
 
+  // Redesign 2026-11: dates and guests are picked in one blurred popup with the booking calendar.
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [guestsOpen, setGuestsOpen] = useState(false);
+  const [plannerFocus, setPlannerFocus] = useState<"dates" | "guests">("dates");
+  const plannerPresence = usePresence(calendarOpen, 380);
+  const [nightSignals, setNightSignals] = useState<Record<string, NightSignal> | null>(null);
+  const [heatRequested, setHeatRequested] = useState(false);
+  const [checking, setChecking] = useState(false);
   const footerStageRef = useRef<HTMLElement | null>(null);
   const [interiorSlide, setInteriorSlide] = useState(0);
   const [packageSlide, setPackageSlide] = useState(0);
@@ -188,12 +170,15 @@ export function TokamaHome({ locale, packages = [], latestArticle = null }: { lo
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [searchError, setSearchError] = useState("");
-  const [viewMonth, setViewMonth] = useState(() => startOfMonth(new Date()));
-
-  const today = toDateKey(new Date());
-  const currentMonth = startOfMonth(new Date());
-  const calendarDays = useMemo(() => getCalendarDays(viewMonth), [viewMonth]);
   const activePackage = packages[packageSlide] || packages[0];
+  const christmasPackage = packages.find(isChristmasPackage) || null;
+  const christmasPrice = christmasPackage?.priceCents
+    ? new Intl.NumberFormat(locale === "pl" ? "pl-PL" : "en-GB", { style: "currency", currency: christmasPackage.currency, maximumFractionDigits: 0 }).format(christmasPackage.priceCents / 100)
+    : null;
+  const formatPackagePrice = (cents: number, currency: string) => new Intl.NumberFormat(locale === "pl" ? "pl-PL" : "en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(cents / 100);
+  const priceBefore = (item?: HomePackage | null) => item?.priceCents && item.regularPriceCents && item.regularPriceCents > item.priceCents
+    ? <><s className={styles.priceBefore} aria-label={locale === "pl" ? `Cena przed: ${formatPackagePrice(item.regularPriceCents, item.currency)}` : `Previous price: ${formatPackagePrice(item.regularPriceCents, item.currency)}`}>{formatPackagePrice(item.regularPriceCents, item.currency)}</s>{" "}</>
+    : null;
 
   const dateSummary =
     checkin && checkout
@@ -202,32 +187,49 @@ export function TokamaHome({ locale, packages = [], latestArticle = null }: { lo
         ? `${formatDate(checkin, locale)} —`
         : t.selectDates;
 
-  function selectDate(value: string) {
-    if (value < today) return;
-
-    if (!checkin || checkout) {
-      setCheckin(value);
-      setCheckout("");
-      setSearchError("");
-      return;
+  function openPlanner(focus: "dates" | "guests") {
+    setPlannerFocus(focus);
+    setCalendarOpen(true);
+    if (!heatRequested) {
+      setHeatRequested(true);
+      void loadHeat();
     }
-
-    if (value <= checkin) {
-      setCheckin(value);
-      return;
-    }
-
-    setCheckout(value);
-    setCalendarOpen(false);
-    setSearchError("");
   }
 
-  function handleSearch(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function loadHeat() {
+    try {
+      const response = await fetch("/api/tokama-booking/calendar-heat");
+      if (!response.ok) return null;
+      const data = await response.json();
+      const map = Object.fromEntries(((data.signals || []) as NightSignal[]).map((signal) => [signal.date, signal]));
+      setNightSignals(map);
+      return map;
+    } catch {
+      return null;
+    }
+  }
+
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setCalendarOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", onKey); };
+  }, [calendarOpen]);
+
+  useEffect(() => {
+    if (!calendarOpen || plannerFocus !== "guests") return;
+    const id = window.setTimeout(() => document.getElementById("tokama-planner-guests")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 320);
+    return () => window.clearTimeout(id);
+  }, [calendarOpen, plannerFocus]);
+
+  async function handleSearch(event?: React.FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
 
     if (!checkin || !checkout) {
       setSearchError(t.dateRequired);
-      setCalendarOpen(true);
+      openPlanner("dates");
       return;
     }
 
@@ -237,6 +239,18 @@ export function TokamaHome({ locale, packages = [], latestArticle = null }: { lo
       adults: String(adults),
       children: String(children),
     });
+
+    // From the popup: check the dates first; if they are free, open the booking straight on the guests step.
+    if (calendarOpen) {
+      setChecking(true);
+      const signals = nightSignals || (await loadHeat());
+      setChecking(false);
+      if (isRangeAvailable(signals, checkin, checkout, 1) === false) {
+        setSearchError(locale === "pl" ? "Ten termin jest już zajęty — wybierz inne daty." : "These dates are already taken — please choose others.");
+        return;
+      }
+      if (locale === "pl") query.set("krok", "goscie");
+    }
 
     window.location.assign(`${bookHref}?${query.toString()}`);
   }
@@ -367,17 +381,30 @@ const offerSlides =
     <main className={styles.page}>
       <OffersViewportHeight />
       <section id="tokama-home-hero" className={styles.hero} data-tokama-dark-header>
-        <h1 className={styles.seoHeading}>
-          {locale === "pl"
-            ? "TOKAMA — domki nad jeziorem w Windykach koło Iławy"
-            : "TOKAMA — lakeside cottages near Iława, Poland"}
-        </h1>
-
         <video className={styles.video} autoPlay muted loop playsInline preload="auto">
-          <source src="/desktop/main-hero.mp4" type="video/mp4" />
+          <source src="/desktop/main-hero-drone.mp4" type="video/mp4" />
         </video>
         <div className={styles.overlay} />
+        <div className={styles.snowfall} aria-hidden="true" />
 
+        <div className={styles.heroCopy}>
+          <p>{locale === "pl" ? "Windyki · Pojezierze Iławskie" : "Windyki · Iława Lake District"}</p>
+          <h1>{locale === "pl" ? "Nad jeziorem." : "By the lake."}<br /><em>{locale === "pl" ? "Blisko natury." : "Close to nature."}</em></h1>
+          <span>{locale === "pl" ? "Trzy domki. Prywatna przestrzeń. Twój rytm." : "Three cottages. Private space. Your own rhythm."}</span>
+        </div>
+        <Link className={styles.heroBook} href={bookHref}><span>{locale === "pl" ? "Rezerwuj pobyt" : "Book your stay"}</span><TokamaArrow /></Link>
+        <span className={styles.heroNote}>{locale === "pl" ? "TOKAMA — MIEJSCE, W KTÓRYM CZAS ZWALNIA" : "TOKAMA — A PLACE WHERE TIME SLOWS DOWN"}</span>
+        <span className={styles.scrollMarker}><TokamaArrow direction="down" /></span>
+        {christmasPackage ? (
+          <Link className={styles.christmasHeroPromo} href={`/pakiety/${christmasPackage.slug}`}>
+            <span className={styles.christmasHeroPromoTag}>{locale === "pl" ? "Promocja świąteczna" : "Christmas offer"}</span>
+            <strong>{christmasPackage.name}</strong>
+            {christmasPrice ? <span className={styles.christmasHeroPromoPrice}>{priceBefore(christmasPackage)}{christmasPrice}</span> : null}
+            <span className={styles.christmasHeroPromoArrow} aria-hidden="true">→</span>
+          </Link>
+        ) : null}
+      </section>
+      <section className={styles.heroAvailability} aria-label={locale === "pl" ? "Sprawdź dostępność" : "Check availability"}>
         <form id="availability" className={styles.availabilityPanel} onSubmit={handleSearch}>
           {searchError ? <p className={styles.formError}>{searchError}</p> : null}
 
@@ -385,140 +412,28 @@ const offerSlides =
             <button
               type="button"
               className={styles.availabilityTrigger}
-              onClick={() => {
-                setCalendarOpen((value) => !value);
-                setGuestsOpen(false);
-              }}
+              onClick={() => openPlanner("dates")}
+              aria-haspopup="dialog"
               aria-expanded={calendarOpen}
             >
               <span>{t.dates}</span>
               <strong>{dateSummary}</strong>
             </button>
 
-            {calendarOpen ? (
-              <div className={styles.calendarPopover}>
-                <div className={styles.calendarHeader}>
-                  <button
-                    type="button"
-                    onClick={() => setViewMonth((month) => addMonths(month, -1))}
-                    disabled={viewMonth <= currentMonth}
-                    aria-label={t.previousMonth}
-                  >
-                    ←
-                  </button>
-                  <strong>
-                    {viewMonth.toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", {
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </strong>
-                  <button
-                    type="button"
-                    onClick={() => setViewMonth((month) => addMonths(month, 1))}
-                    aria-label={t.nextMonth}
-                  >
-                    →
-                  </button>
-                </div>
-
-                <div className={styles.calendarWeekdays}>
-                  {t.weekDays.map((day) => <span key={day}>{day}</span>)}
-                </div>
-
-                <div className={styles.calendarGrid}>
-                  {calendarDays.map((day, index) => {
-                    if (!day) {
-                      return <span className={styles.calendarBlank} key={`blank-${index}`} />;
-                    }
-
-                    const value = toDateKey(day);
-                    const isStart = value === checkin;
-                    const isEnd = value === checkout;
-                    const isInRange = Boolean(checkin && checkout && value > checkin && value < checkout);
-                    const isDisabled = value < today;
-
-                    return (
-                      <button
-                        type="button"
-                        key={value}
-                        disabled={isDisabled}
-                        onClick={() => selectDate(value)}
-                        aria-label={formatDate(value, locale)}
-                        className={[
-                          styles.calendarDay,
-                          isStart ? styles.calendarDayStart : "",
-                          isEnd ? styles.calendarDayEnd : "",
-                          isInRange ? styles.calendarDayRange : "",
-                        ].filter(Boolean).join(" ")}
-                      >
-                        {day.getDate()}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
           </div>
 
           <div className={styles.availabilityField}>
             <button
               type="button"
               className={styles.availabilityTrigger}
-              onClick={() => {
-                setGuestsOpen((value) => !value);
-                setCalendarOpen(false);
-              }}
-              aria-expanded={guestsOpen}
+              onClick={() => openPlanner("guests")}
+              aria-haspopup="dialog"
+              aria-expanded={calendarOpen}
             >
               <span>{t.guests}</span>
               <strong>{getGuestSummary(adults, children, locale)}</strong>
             </button>
 
-            {guestsOpen ? (
-              <div className={styles.guestsPopover}>
-                <div className={styles.guestRow}>
-                  <span>{t.adults}</span>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setAdults((value) => Math.max(1, value - 1))}
-                      aria-label={`${t.decrease} ${t.adults}`}
-                    >
-                      −
-                    </button>
-                    <strong>{adults}</strong>
-                    <button
-                      type="button"
-                      onClick={() => setAdults((value) => Math.min(21, value + 1))}
-                      aria-label={`${t.increase} ${t.adults}`}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                <div className={styles.guestRow}>
-                  <span>{t.children}</span>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setChildren((value) => Math.max(0, value - 1))}
-                      aria-label={`${t.decrease} ${t.children}`}
-                    >
-                      −
-                    </button>
-                    <strong>{children}</strong>
-                    <button
-                      type="button"
-                      onClick={() => setChildren((value) => Math.min(30, value + 1))}
-                      aria-label={`${t.increase} ${t.children}`}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : null}
           </div>
 
           <button type="submit" className={styles.searchButton} aria-label={t.search}>
@@ -529,6 +444,29 @@ const offerSlides =
             </button>
         </form>
       </section>
+
+      {christmasPackage ? (
+        <section id="swieta" className={styles.christmasSection} aria-label={christmasPackage.name} data-tokama-dark-header>
+          <div className={styles.christmasPhoto}>
+            <Image src={christmasPackage.heroKind === "image" && christmasPackage.heroUrl ? christmasPackage.heroUrl : "/christmas/tokama-swieta.jpg"} alt={christmasPackage.heroAlt || christmasPackage.name} fill sizes="(max-width: 760px) 100vw, 50vw" />
+            <video className={styles.christmasVideo} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" poster="/christmas/tokama-zima.jpg">
+              <source src="/desktop/christmas-hero.mp4" type="video/mp4" />
+            </video>
+            <span className={styles.christmasRibbon} aria-hidden="true">{locale === "pl" ? "Promocja świąteczna" : "Christmas offer"}</span>
+          </div>
+          <div className={styles.christmasContent}>
+            <span className={styles.christmasOrnament} aria-hidden="true">✦</span>
+            <p className={styles.christmasEyebrow}>{christmasPackage.eyebrow || "Christmas at TOKAMA"}</p>
+            <p className={styles.christmasPackageName}>{christmasPackage.name}</p>
+            {christmasPackage.shortDescription ? <p>{christmasPackage.shortDescription}</p> : null}
+            {christmasPrice ? <p className={styles.christmasPrice}>{priceBefore(christmasPackage)}{christmasPrice}</p> : null}
+            <div className={styles.christmasActions}>
+              <Link className={styles.christmasButton} href={`/pakiety/${christmasPackage.slug}`}>{locale === "pl" ? "Poznaj pakiet" : "Explore package"} <TokamaArrow /></Link>
+              <Link className={styles.christmasLink} href="/pakiety">{locale === "pl" ? "Wszystkie pakiety" : "All packages"} →</Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.homeIntro}>
         <div className={styles.homeIntroInner}>
@@ -722,8 +660,9 @@ const offerSlides =
       </section>
 
       {packages.length ? (
-        <section className={styles.offers} data-tokama-dark-header aria-label={locale === "pl" ? "Pakiety TOKAMA" : "TOKAMA packages"}>
+        <section className={`${styles.offers} ${isChristmasPackage(activePackage) ? styles.offersChristmas : ""}`} data-tokama-dark-header aria-label={locale === "pl" ? "Pakiety TOKAMA" : "TOKAMA packages"}>
           <div className={styles.offersVisual}>
+            {isChristmasPackage(activePackage) ? <div className={styles.snowfall} aria-hidden="true" /> : null}
             {activePackage.heroKind === "video" && activePackage.heroUrl ? <video key={activePackage.heroUrl} className={styles.offersVideo} src={activePackage.heroUrl} autoPlay muted loop playsInline /> : null}
             {activePackage.heroKind === "image" && activePackage.heroUrl ? <Image key={activePackage.heroUrl} className={styles.offersVideo} src={activePackage.heroUrl} alt={activePackage.heroAlt || activePackage.name} fill sizes="100vw" /> : null}
             {!activePackage.heroUrl ? <Image className={styles.offersVideo} src="/images/tokama-wnetrza/0_POZIOM.jpg" alt="Wnętrze domku TOKAMA" fill sizes="100vw" /> : null}
@@ -733,9 +672,9 @@ const offerSlides =
               <p className={styles.offersKicker}>{activePackage.eyebrow || (locale === "pl" ? "PAKIET TOKAMA" : "TOKAMA PACKAGE")}</p>
               <h2 className={styles.offersTitle}>{activePackage.name}</h2>
               {activePackage.shortDescription ? <p className={styles.offersText}>{activePackage.shortDescription}</p> : null}
-              {activePackage.priceCents ? <p className={styles.packagePrice}>{new Intl.NumberFormat(locale === "pl" ? "pl-PL" : "en-GB", { style: "currency", currency: activePackage.currency, maximumFractionDigits: 0 }).format(activePackage.priceCents / 100)}</p> : null}
+              {activePackage.priceCents ? <p className={styles.packagePrice}>{priceBefore(activePackage)}{new Intl.NumberFormat(locale === "pl" ? "pl-PL" : "en-GB", { style: "currency", currency: activePackage.currency, maximumFractionDigits: 0 }).format(activePackage.priceCents / 100)}</p> : null}
               <Link className={styles.offersButton} href={`/pakiety/${activePackage.slug}`}>{locale === "pl" ? "Poznaj pakiet" : "Explore package"}</Link>
-              <Link className={styles.allPackagesLink} href="/pakiety">{locale === "pl" ? "Wszystkie pakiety" : "All packages"} →</Link>
+              <Link className={styles.allPackagesLink} href="/pakiety">{locale === "pl" ? "Wszystkie pakiety" : "All packages"} <TokamaArrow direction="right" /></Link>
             </div>
           </div>
         </section>
@@ -761,7 +700,7 @@ const offerSlides =
             <h2>{latestArticle.title}</h2>
             <p>{latestArticle.excerpt}</p>
             <Link href={`/blog/${latestArticle.slug}`}>
-              {locale === "pl" ? "Czytaj opowieść" : "Read the story"} →
+              {locale === "pl" ? "Czytaj opowieść" : "Read the story"} <TokamaArrow direction="right" />
             </Link>
           </div>
         </section>
@@ -789,140 +728,28 @@ const offerSlides =
             <button
               type="button"
               className={styles.availabilityTrigger}
-              onClick={() => {
-                setCalendarOpen((value) => !value);
-                setGuestsOpen(false);
-              }}
+              onClick={() => openPlanner("dates")}
+              aria-haspopup="dialog"
               aria-expanded={calendarOpen}
             >
               <span>{t.dates}</span>
               <strong>{dateSummary}</strong>
             </button>
 
-            {calendarOpen ? (
-              <div className={styles.calendarPopover}>
-                <div className={styles.calendarHeader}>
-                  <button
-                    type="button"
-                    onClick={() => setViewMonth((month) => addMonths(month, -1))}
-                    disabled={viewMonth <= currentMonth}
-                    aria-label={t.previousMonth}
-                  >
-                    ←
-                  </button>
-                  <strong>
-                    {viewMonth.toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", {
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </strong>
-                  <button
-                    type="button"
-                    onClick={() => setViewMonth((month) => addMonths(month, 1))}
-                    aria-label={t.nextMonth}
-                  >
-                    →
-                  </button>
-                </div>
-
-                <div className={styles.calendarWeekdays}>
-                  {t.weekDays.map((day) => <span key={day}>{day}</span>)}
-                </div>
-
-                <div className={styles.calendarGrid}>
-                  {calendarDays.map((day, index) => {
-                    if (!day) {
-                      return <span className={styles.calendarBlank} key={`blank-${index}`} />;
-                    }
-
-                    const value = toDateKey(day);
-                    const isStart = value === checkin;
-                    const isEnd = value === checkout;
-                    const isInRange = Boolean(checkin && checkout && value > checkin && value < checkout);
-                    const isDisabled = value < today;
-
-                    return (
-                      <button
-                        type="button"
-                        key={value}
-                        disabled={isDisabled}
-                        onClick={() => selectDate(value)}
-                        aria-label={formatDate(value, locale)}
-                        className={[
-                          styles.calendarDay,
-                          isStart ? styles.calendarDayStart : "",
-                          isEnd ? styles.calendarDayEnd : "",
-                          isInRange ? styles.calendarDayRange : "",
-                        ].filter(Boolean).join(" ")}
-                      >
-                        {day.getDate()}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
           </div>
 
           <div className={styles.availabilityField}>
             <button
               type="button"
               className={styles.availabilityTrigger}
-              onClick={() => {
-                setGuestsOpen((value) => !value);
-                setCalendarOpen(false);
-              }}
-              aria-expanded={guestsOpen}
+              onClick={() => openPlanner("guests")}
+              aria-haspopup="dialog"
+              aria-expanded={calendarOpen}
             >
               <span>{t.guests}</span>
               <strong>{getGuestSummary(adults, children, locale)}</strong>
             </button>
 
-            {guestsOpen ? (
-              <div className={styles.guestsPopover}>
-                <div className={styles.guestRow}>
-                  <span>{t.adults}</span>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setAdults((value) => Math.max(1, value - 1))}
-                      aria-label={`${t.decrease} ${t.adults}`}
-                    >
-                      −
-                    </button>
-                    <strong>{adults}</strong>
-                    <button
-                      type="button"
-                      onClick={() => setAdults((value) => Math.min(21, value + 1))}
-                      aria-label={`${t.increase} ${t.adults}`}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                <div className={styles.guestRow}>
-                  <span>{t.children}</span>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setChildren((value) => Math.max(0, value - 1))}
-                      aria-label={`${t.decrease} ${t.children}`}
-                    >
-                      −
-                    </button>
-                    <strong>{children}</strong>
-                    <button
-                      type="button"
-                      onClick={() => setChildren((value) => Math.min(30, value + 1))}
-                      aria-label={`${t.increase} ${t.children}`}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : null}
           </div>
 
           <button type="submit" className={styles.searchButton} aria-label={t.search}>
@@ -985,6 +812,68 @@ const offerSlides =
       </footer>
       ) : null}
 
+
+      {plannerPresence.mounted && typeof document !== "undefined" ? createPortal(
+        <div
+          className={styles.plannerOverlay}
+          data-closing={plannerPresence.closing || undefined}
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setCalendarOpen(false); }}
+        >
+          <div className={styles.planner} role="dialog" aria-modal="true" aria-labelledby="tokama-planner-title" data-lenis-prevent>
+            <div className={styles.plannerHead}>
+              <p id="tokama-planner-title" className={styles.plannerTitle}>{t.selectDates}</p>
+              <button type="button" className={styles.plannerClose} onClick={() => setCalendarOpen(false)} aria-label={t.close}>
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+
+            <div className={styles.plannerBody}>
+              <TokamaDateRangePicker
+                locale={locale}
+                checkin={checkin}
+                checkout={checkout}
+                minNights={2}
+                dateSignals={(nightSignals || undefined) as React.ComponentProps<typeof TokamaDateRangePicker>["dateSignals"]}
+                onCheckinChange={(value) => { setCheckin(value); setSearchError(""); }}
+                onCheckoutChange={(value) => { setCheckout(value); setSearchError(""); }}
+              />
+
+              <div id="tokama-planner-guests" className={styles.plannerGuests} data-focus={plannerFocus === "guests" || undefined}>
+                <p className={styles.plannerLabel}>{t.guests}</p>
+                <div className={styles.plannerGuestRows}>
+                  <div className={styles.plannerGuestRow}>
+                    <span>{t.adults}</span>
+                    <div>
+                      <button type="button" onClick={() => setAdults((value) => Math.max(1, value - 1))} aria-label={`${t.decrease} ${t.adults}`}>−</button>
+                      <strong>{adults}</strong>
+                      <button type="button" onClick={() => setAdults((value) => Math.min(21, value + 1))} aria-label={`${t.increase} ${t.adults}`}>+</button>
+                    </div>
+                  </div>
+                  <div className={styles.plannerGuestRow}>
+                    <span>{t.children}</span>
+                    <div>
+                      <button type="button" onClick={() => setChildren((value) => Math.max(0, value - 1))} aria-label={`${t.decrease} ${t.children}`}>−</button>
+                      <strong>{children}</strong>
+                      <button type="button" onClick={() => setChildren((value) => Math.min(30, value + 1))} aria-label={`${t.increase} ${t.children}`}>+</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.plannerFoot}>
+              <div className={styles.plannerSummary}>
+                <strong>{dateSummary}</strong>
+                <span>{getGuestSummary(adults, children, locale)}</span>
+                {searchError ? <em className={styles.plannerError} role="alert">{searchError}</em> : null}
+              </div>
+              <button type="button" className={styles.plannerCta} disabled={!checkin || !checkout || checking} onClick={() => void handleSearch()}>
+                {checking ? "…" : t.search} <TokamaArrow />
+              </button>
+            </div>
+          </div>
+        </div>
+      , document.body) : null}
     </main>
   );
 }

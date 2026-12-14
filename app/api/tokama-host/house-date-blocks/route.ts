@@ -33,7 +33,7 @@ export async function GET(request: Request) {
       .eq("id", user.id)
       .single();
 
-    if (profileError || !profile?.is_active) {
+    if (profileError || !profile?.is_active || profile?.role === "housekeeper") {
       return NextResponse.json(
         { ok: false, message: "No active HOSTapp profile." },
         { status: 403 }

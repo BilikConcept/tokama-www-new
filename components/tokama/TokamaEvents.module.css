@@ -34,10 +34,10 @@
 .kicker {
   margin: 0 0 34px;
   color: rgba(0, 0, 0, 0.5);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .copy h2 {
@@ -50,7 +50,7 @@
 }
 
 .copy h2 em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 380;
   letter-spacing: -0.09em;
 }
@@ -77,10 +77,10 @@
   padding: 16px 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.14);
   color: #000000;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .cta {
@@ -95,10 +95,10 @@
   border: 1px solid #000000;
   border-radius: 999px;
   text-decoration: none;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 @media (max-width: 980px) {
@@ -143,3 +143,6 @@
     font-size: 10px;
   }
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.cta{border-radius:999px}

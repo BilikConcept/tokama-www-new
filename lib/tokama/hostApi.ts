@@ -37,7 +37,7 @@ export async function requireHostApi(request: Request) {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (profileError || !profile?.is_active) {
+  if (profileError || !profile?.is_active || profile?.role === "housekeeper") {
     return {
       ok: false as const,
       response: NextResponse.json(

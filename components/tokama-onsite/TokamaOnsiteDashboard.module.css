@@ -26,17 +26,17 @@
 .kicker {
   margin: 0 0 18px;
   color: rgba(17, 17, 17, 0.54);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .header h1,
 .sectionHeading h2,
 .errorScreen h1 {
   margin: 0;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(34px, 5vw, 58px);
   font-weight: 400;
   letter-spacing: -0.045em;
@@ -46,7 +46,7 @@
 .header h1 em,
 .sectionHeading h2 em,
 .errorScreen h1 em {
-  font-style: italic;
+  font-style: normal;
 }
 
 .header > p:last-child,
@@ -183,7 +183,7 @@
 }
 
 .payment .total b {
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: 24px;
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -343,7 +343,7 @@
 
 .extra > p {
   margin: 14px 0 0;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: 21px;
   letter-spacing: -0.03em;
 }
@@ -478,7 +478,7 @@
 }
 
 .extrasSummary > div strong {
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: 28px;
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -529,7 +529,7 @@
 }
 
 .kanzanLink b {
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: 38px;
   font-weight: 400;
 }
@@ -602,3 +602,8 @@
     margin: 4px 0 0;
   }
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.submit{border-radius:999px}
+.extrasSummary{border-radius:var(--tk-radius,16px)}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}

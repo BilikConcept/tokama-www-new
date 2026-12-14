@@ -8,7 +8,7 @@ export function TokamaGlobalHeader() {
   const locale = pathname.startsWith("/en") ? "en" : "pl";
   if (pathname.startsWith("/admin")) return null;
 
-  const isHome = pathname === "/" || pathname === "/en";
+  const isHome = pathname === "/" || pathname === "/index" || pathname === "/en" || pathname === "/en/index";
 
   return <TokamaSiteHeader locale={locale} transparentOnHero={isHome} />;
 }

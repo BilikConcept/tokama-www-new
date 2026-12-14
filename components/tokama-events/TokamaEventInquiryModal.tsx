@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { usePresence } from "../system/usePresence";
 import styles from "./TokamaEventInquiryModal.module.css";
 
 type Locale = "pl" | "en";
@@ -72,7 +73,9 @@ export function TokamaEventInquiryModal({ locale, open, onClose }: Props) {
     };
   }, [onClose, open]);
 
-  if (!open) return null;
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const presence = usePresence(open, 340);
+  if (!presence.mounted) return null;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,7 +101,7 @@ export function TokamaEventInquiryModal({ locale, open, onClose }: Props) {
   }
 
   return (
-    <div className={styles.backdrop} role="presentation" onMouseDown={onClose}>
+    <div className={styles.backdrop} role="presentation" onMouseDown={onClose} data-closing={presence.closing || undefined}>
       <section
         className={styles.panel}
         role="dialog"

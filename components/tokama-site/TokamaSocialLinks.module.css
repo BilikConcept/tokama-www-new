@@ -1,0 +1,6 @@
+.links { display:flex; align-items:center; gap:6px; color:inherit; }
+.links a { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; color:inherit; border:1px solid currentColor; border-radius:50%; text-decoration:none; }
+.links svg { width:20px; height:20px; }
+.links a:hover { opacity:.65; }
+.links a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+@media(max-width:640px) { .links { gap:2px; } .links a { width:38px; height:40px; border:0; } }

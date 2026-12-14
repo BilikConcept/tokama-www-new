@@ -7,6 +7,10 @@
     {
       "path": "/api/tokama-cron/sync-calendars",
       "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/tokama-cron/host-push",
+      "schedule": "* * * * *"
     }
   ]
 }

@@ -1,4 +1,7 @@
+import Script from "next/script";
 import { TokamaCookieBanner } from "../components/tokama-site/TokamaCookieBanner";
+import { TokamaIntro, tokamaIntroBootScript } from "@/components/tokama-site/TokamaIntro";
+import { TokamaPageTransition } from "@/components/system/TokamaPageTransition";
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import { SmoothScrollProvider } from "@/components/system/SmoothScrollProvider";
@@ -29,6 +32,10 @@ export const metadata: Metadata = {
     "TOKAMA to trzy całoroczne domki nad jeziorem w Windykach koło Iławy. Kameralne pobyty blisko natury, basen, sauna, jacuzzi i dostęp do Jezioraka.",
 
   applicationName: "TOKAMA",
+
+  verification: {
+    google: "H-qNheigNfLMULCgKzyn1Z-MmROPiRp7m-R9GAHvugM",
+  },
 
   robots: {
     index: true,
@@ -66,12 +73,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pl" className={dmSans.variable}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: TOKAMA_CONSENT_DEFAULTS }} />
-      </head>
+    <html lang="pl" className={dmSans.variable} suppressHydrationWarning>
       <body>
+        <Script id="tokama-consent-defaults" strategy="beforeInteractive">{TOKAMA_CONSENT_DEFAULTS}</Script>
+        <Script id="tokama-intro-boot" strategy="beforeInteractive">{tokamaIntroBootScript}</Script>
         <TokamaTagManager />
+        <TokamaIntro />
+        <TokamaPageTransition />
         <SmoothScrollProvider>
           <TokamaGlobalHeader />
           <ScrollRevealProvider>{children}</ScrollRevealProvider>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { sendTokamaSms } from "@/lib/tokamaNotifications";
+import { sendTokamaEmail } from "@/lib/tokamaNotifications";
+import { buildKanzanPreparingEmail } from "@/lib/tokama/emails/guestJourney";
 import { sendTokamaHostPush } from "@/lib/tokamaPush";
 import {
   firstName,
@@ -208,14 +209,15 @@ export async function POST(request: Request, context: Context) {
     }
   }
 
+  // Redesign 2026-11: SMS removed — the guest is told by e-mail (once; same marker column).
   if (
-    order.reservation?.guestPhone &&
+    order.reservation?.guestEmail &&
     !order.order.guestPreparingSmsSentAt
   ) {
     try {
-      await sendTokamaSms({
-        to: order.reservation.guestPhone,
-        text: `Dzień dobry ${firstName(order.reservation.guestName)}, Twoje zamówienie KANZAN do domku ${order.house?.code || "—"} jest przygotowywane. Dostawa w ciągu około 60 minut. TOKAMA`,
+      await sendTokamaEmail({
+        to: order.reservation.guestEmail,
+        ...buildKanzanPreparingEmail({ guestName: firstName(order.reservation.guestName), houseCode: order.house?.code }),
       });
 
       await supabase
@@ -223,7 +225,7 @@ export async function POST(request: Request, context: Context) {
         .update({ guest_preparing_sms_sent_at: new Date().toISOString() })
         .eq("id", order.order.id);
     } catch (error) {
-      console.error("[KANZAN] Guest preparing SMS failed", error);
+      console.error("[KANZAN] Guest preparing e-mail failed", error);
     }
   }
 

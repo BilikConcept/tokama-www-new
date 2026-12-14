@@ -133,3 +133,9 @@ export async function getHomepageArticle() {
   const articles = await getPublishedArticles();
   return selectHomepageArticle(articles);
 }
+
+/** Home page packages: the ones marked "Wyróżniony" in the panel; if none are marked, all active ones (redesign 2026-11). */
+export function pickHomePackages<T extends { featured?: unknown }>(packages: readonly T[], limit = 4) {
+  const featured = packages.filter((item) => Boolean(item.featured));
+  return (featured.length ? featured : packages).slice(0, limit);
+}

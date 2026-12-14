@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { sendTokamaSms } from "@/lib/tokamaNotifications";
-import { TOKAMA_GLOBAL_GATE_CODE } from "@/lib/tokama/gateCode";
+import { sendTokamaEmail } from "@/lib/tokamaNotifications";
+import { buildArrivalEmail } from "@/lib/tokama/emails/guestJourney";
+import { getTokamaGateCodes } from "@/lib/tokama/gateCode";
 
 function formatCheckinTime(value?: string | null) {
   if (!value) return "15:00";
@@ -9,28 +10,6 @@ function formatCheckinTime(value?: string | null) {
   return value.slice(0, 5);
 }
 
-function buildGateCodeSms(input: {
-  locale: "pl" | "en";
-  publicCode: string;
-  gateCode: string;
-  checkinTime?: string | null;
-}) {
-  const checkinTime = formatCheckinTime(input.checkinTime);
-
-  if (input.locale === "en") {
-    return `Your gate code: ${input.gateCode}
-
-Reservation number: ${input.publicCode}
-Check-in from ${checkinTime}.
-See you at Tokama.`;
-  }
-
-  return `Twój kod do bramy: ${input.gateCode}
-
-Numer rezerwacji: ${input.publicCode}
-Meldunek od ${checkinTime}.
-Do zobaczenia w Tokamie.`;
-}
 
 function isAuthorized(request: Request) {
   if (process.env.NODE_ENV !== "production") {
@@ -65,10 +44,10 @@ async function runGateCodeCron(request: Request) {
     const { data: reservations, error } = await supabase
       .from("tokama_reservations")
       .select(
-        "id, public_code, locale, status, guest_phone, gate_code, checkin_time, gate_code_sms_send_at, gate_code_sms_sent_at"
+        "id, public_code, locale, status, guest_phone, gate_code, checkin_time, gate_code_sms_send_at, gate_code_sms_sent_at, guest_email, guest_name, checkin, checkout"
       )
       .in("status", ["approved", "payment_sent", "paid", "confirmed"])
-      .not("guest_phone", "is", null)
+      .not("guest_email", "is", null)
       .not("gate_code", "is", null)
       .is("gate_code_sms_sent_at", null)
       .lte("gate_code_sms_send_at", now)
@@ -82,18 +61,24 @@ async function runGateCodeCron(request: Request) {
       );
     }
 
+    const codes = await getTokamaGateCodes(supabase);
     const sent: string[] = [];
     const failed: { id: string; message: string }[] = [];
 
     for (const reservation of reservations || []) {
       try {
-        await sendTokamaSms({
-          to: reservation.guest_phone,
-          text: buildGateCodeSms({
-            locale: reservation.locale || "pl",
+        // Redesign 2026-11: SMS removed — arrival details and gate code go out by e-mail.
+        await sendTokamaEmail({
+          to: reservation.guest_email,
+          ...buildArrivalEmail({
+            locale: reservation.locale === "en" ? "en" : "pl",
+            guestName: reservation.guest_name,
             publicCode: reservation.public_code || "—",
-            gateCode: TOKAMA_GLOBAL_GATE_CODE,
-            checkinTime: reservation.checkin_time,
+            gateCode: codes.gate,
+            wicketCode: codes.wicket,
+            checkinTime: formatCheckinTime(reservation.checkin_time),
+            checkin: reservation.checkin,
+            checkout: reservation.checkout,
           }),
         });
 
@@ -109,7 +94,7 @@ async function runGateCodeCron(request: Request) {
         failed.push({
           id: reservation.id,
           message:
-            smsError instanceof Error ? smsError.message : "Unknown SMS error.",
+            smsError instanceof Error ? smsError.message : "Unknown e-mail error.",
         });
       }
     }

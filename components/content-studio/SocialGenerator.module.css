@@ -1,0 +1,65 @@
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 520px); gap: 28px; align-items: start; color: #050505; font-family: Arial, Helvetica, sans-serif; }
+.controls { display: grid; gap: 22px; min-width: 0; padding: 28px; border: 1px solid #e9e9e7; border-radius: 28px; background: #fff; }
+.group { display: grid; gap: 10px; min-width: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.label { margin: 0; color: #747472; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.labelRow { display: flex; align-items: center; gap: 14px; }
+.labelRow .label { margin-right: auto; }
+.link { padding: 0; border: 0; background: none; color: #050505; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.segmented { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 16px; background: #f4f4f2; }
+.segmented button { flex: 1; min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: #555; font-size: 13px; cursor: pointer; }
+.segmented button.active { background: #050505; color: #fff; }
+
+.controls select,
+.fields input,
+.fields textarea,
+.caption textarea { width: 100%; padding: 12px 14px; border: 1px solid #e9e9e7; border-radius: 14px; background: #fff; color: #050505; font: 14px/1.45 Arial, Helvetica, sans-serif; }
+.fields textarea,
+.caption textarea { resize: vertical; }
+
+.formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.formats button { display: grid; justify-items: start; gap: 4px; min-height: 118px; padding: 16px; border: 1px solid #e9e9e7; border-radius: 18px; background: #fff; text-align: left; cursor: pointer; }
+.formats button.active { border-color: #050505; box-shadow: inset 0 0 0 1px #050505; }
+.formats b { font-size: 13px; }
+.formats small { color: #747472; font-size: 11px; line-height: 1.35; }
+.formats i { display: block; margin-bottom: 8px; border: 1.5px solid currentColor; border-radius: 4px; }
+.ratio_post { width: 24px; height: 30px; }
+.ratio_square { width: 28px; height: 28px; }
+.ratio_story { width: 18px; height: 32px; }
+
+.mediaPicker { display: grid; grid-auto-flow: column; grid-auto-columns: 92px; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.mediaPicker button { position: relative; height: 92px; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 14px; background: #f4f4f2; cursor: pointer; }
+.mediaPicker button.chosen { border-color: #050505; }
+.mediaPicker img,
+.mediaPicker video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.empty { color: #747472; font-size: 12px; }
+.range { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; color: #747472; font-size: 12px; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fields label { display: grid; gap: 6px; }
+.fields span { color: #747472; font-size: 11px; }
+.fields .wide { grid-column: 1 / -1; }
+
+.previewColumn { position: sticky; top: 24px; display: grid; gap: 16px; }
+.preview { display: flex; justify-content: center; padding: 22px; border-radius: 28px; background: #f4f4f2; }
+.preview canvas { display: block; max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,.18); }
+.preview_story canvas { max-height: 72vh; width: auto; }
+.preview_post canvas { max-height: 66vh; width: auto; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions button { min-height: 52px; border: 1px solid #e9e9e7; border-radius: 16px; background: #fff; color: #050505; font-size: 13px; cursor: pointer; }
+.actions button:disabled { opacity: .55; cursor: wait; }
+.actions .primary { border-color: #050505; background: #050505; color: #fff; }
+.caption { display: grid; gap: 10px; padding: 22px; border: 1px solid #e9e9e7; border-radius: 24px; background: #fff; }
+
+@media (max-width: 1100px) {
+  .wrap { grid-template-columns: 1fr; }
+  .previewColumn { position: static; grid-row: 1; }
+}
+@media (max-width: 640px) {
+  .controls { padding: 20px; }
+  .row2,
+  .fields,
+  .formats { grid-template-columns: 1fr; }
+  .actions { grid-template-columns: 1fr; }
+}

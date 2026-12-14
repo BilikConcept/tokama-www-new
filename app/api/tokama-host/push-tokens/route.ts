@@ -1,3 +1,4 @@
+import { readOnlyFetch } from "@/lib/readOnly";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = createClient(supabaseUrl, serviceKey, {
+    const supabase = createClient(supabaseUrl, serviceKey, { global: { fetch: readOnlyFetch() },
       auth: { persistSession: false },
     });
 

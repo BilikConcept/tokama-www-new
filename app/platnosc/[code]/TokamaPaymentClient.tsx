@@ -13,6 +13,7 @@ import { TOKAMA_BANK_TRANSFER } from "@/lib/payments/bank-transfer";
 import type { P24DemoMethod } from "@/lib/payments/p24-demo";
 import { TOKAMA_TERMS_PATH, TOKAMA_TERMS_VERSION } from "@/lib/tokama/legal";
 import { trackOnce } from "@/lib/tokama/analytics";
+import { TOKAMA_INTRO_KEY } from "@/components/tokama-site/TokamaIntro";
 import styles from "./TokamaPaymentPage.module.css";
 
 type SharedPaymentProps = {
@@ -124,6 +125,16 @@ async function savePaymentTermsAcceptance(input: {
   }
 }
 
+const SUCCESS_REDIRECT_MS = 6500;
+
+function goHomeWithIntro() {
+  // The intro plays once per session; clearing the flag makes the home page open with it again.
+  try { sessionStorage.removeItem(TOKAMA_INTRO_KEY); } catch { /* private mode */ }
+  // Fade the confirmation out first, so the hand-off to the intro feels like one movement.
+  document.documentElement.setAttribute("data-tk-leaving", "1");
+  window.setTimeout(() => window.location.assign("/"), 820);
+}
+
 function SuccessScreen({
   publicCode,
   amountCents,
@@ -142,6 +153,12 @@ function SuccessScreen({
       currency,
     });
   }, [amountCents, currency, publicCode]);
+
+  // Redesign 2026-11: after a few seconds the confirmation closes with the TOKAMA intro on the home page.
+  useEffect(() => {
+    const id = window.setTimeout(goHomeWithIntro, SUCCESS_REDIRECT_MS);
+    return () => window.clearTimeout(id);
+  }, []);
 
   return (
     <section data-tokama-payment-page className={styles.successScreen}>
@@ -165,6 +182,11 @@ function SuccessScreen({
             ? "Status rezerwacji został testowo zmieniony na opłacony. To demonstracja — żadne środki nie zostały pobrane."
             : "Dziękujemy. Twoja płatność została przyjęta, a rezerwacja jest teraz potwierdzona."}
         </p>
+
+        <div className={styles.successRedirect}>
+          <span className={styles.successRedirectBar} style={{ animationDuration: `${SUCCESS_REDIRECT_MS}ms` }} aria-hidden="true" />
+          <button type="button" onClick={goHomeWithIntro}>Przejdź na stronę główną</button>
+        </div>
       </div>
     </section>
   );
@@ -699,6 +721,11 @@ export default function TokamaPaymentClient(props: PaymentClientProps) {
       payment_provider: props.provider,
     });
   }, [props.amountCents, props.currency, props.provider, props.publicCode]);
+
+  // Already paid (any provider): show the confirmation instead of payment details again.
+  if (props.initialStatus === "paid") {
+    return <SuccessScreen publicCode={props.publicCode} amountCents={props.amountCents} currency={props.currency} demo={props.provider === "p24_demo"} />;
+  }
 
   if (props.provider === "stripe") {
     return <StripePaymentClient {...props} />;

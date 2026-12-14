@@ -1,3 +1,5 @@
+import { readOnlyFetch } from "@/lib/readOnly";
+import { READ_ONLY } from "@/lib/readOnly";
 import { createClient } from "@supabase/supabase-js";
 
 type PushData = Record<string, string | number | boolean | null | undefined>;
@@ -29,7 +31,7 @@ function getSupabaseAdmin() {
     return null;
   }
 
-  return createClient(supabaseUrl, supabaseServiceKey, {
+  return createClient(supabaseUrl, supabaseServiceKey, { global: { fetch: readOnlyFetch() },
     auth: {
       persistSession: false,
       autoRefreshToken: false,
@@ -58,6 +60,7 @@ function getReservationCode(reservation: ReservationPushInput) {
 }
 
 export async function sendTokamaHostPush(payload: HostPushPayload) {
+  if (READ_ONLY) { console.warn("[read-only] push not sent"); return; }
   const supabase = getSupabaseAdmin();
 
   if (!supabase) {

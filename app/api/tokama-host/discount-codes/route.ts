@@ -6,7 +6,7 @@ import { normalizeDiscountCode } from "@/lib/tokama/discounts";
 export const dynamic = "force-dynamic";
 
 const selection =
-  "id, code, discount_percent, is_active, valid_from, expires_at, weekdays, created_at";
+  "id, code, discount_percent, discount_type, discount_amount_cents, is_active, valid_from, expires_at, weekdays, created_at";
 
 function startOfDay(value: unknown) {
   const text = String(value || "");
@@ -42,7 +42,9 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const code = normalizeDiscountCode(body?.code);
-  const discountPercent = Math.round(Number(body?.discount_percent));
+  const discountType = body?.discount_type === "amount" ? "amount" : "percent";
+  const discountAmountCents = Math.round(Number(body?.discount_amount_cents) || 0);
+  const discountPercent = discountType === "amount" ? 0 : Math.round(Number(body?.discount_percent));
   const expiresAt = body?.expires_at ? endOfDay(body.expires_at) : null;
   const validFrom = body?.valid_from ? startOfDay(body.valid_from) : new Date().toISOString();
   const weekdays = Array.isArray(body?.weekdays)
@@ -56,7 +58,11 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!Number.isInteger(discountPercent) || discountPercent < 1 || discountPercent > 100) {
+  if (discountType === "amount" && discountAmountCents < 100) {
+    return NextResponse.json({ ok: false, message: "Rabat kwotowy musi wynosić co najmniej 1 zł." }, { status: 400 });
+  }
+
+  if (discountType === "percent" && (!Number.isInteger(discountPercent) || discountPercent < 1 || discountPercent > 100)) {
     return NextResponse.json(
       { ok: false, message: "Rabat musi mieć wartość od 1 do 100%." },
       { status: 400 }
@@ -79,6 +85,8 @@ export async function POST(request: Request) {
     .insert({
       code,
       discount_percent: discountPercent,
+      discount_type: discountType,
+      discount_amount_cents: discountType === "amount" ? discountAmountCents : 0,
       valid_from: validFrom,
       expires_at: expiresAt,
       weekdays,
@@ -116,9 +124,17 @@ export async function PATCH(request: Request) {
 
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (typeof body.is_active === "boolean") updates.is_active = body.is_active;
-  if (body.discount_percent !== undefined) {
+  if (body.discount_type === "amount") {
+    const amount = Math.round(Number(body.discount_amount_cents) || 0);
+    if (amount < 100) return NextResponse.json({ ok: false, message: "Rabat kwotowy musi wynosić co najmniej 1 zł." }, { status: 400 });
+    updates.discount_type = "amount";
+    updates.discount_amount_cents = amount;
+    updates.discount_percent = 0;
+  } else if (body.discount_percent !== undefined) {
     const percent = Math.round(Number(body.discount_percent));
     if (percent < 1 || percent > 100) return NextResponse.json({ ok: false, message: "Rabat musi mieć wartość od 1 do 100%." }, { status: 400 });
+    updates.discount_type = "percent";
+    updates.discount_amount_cents = 0;
     updates.discount_percent = percent;
   }
   if (body.valid_from !== undefined) updates.valid_from = body.valid_from ? startOfDay(body.valid_from) : new Date().toISOString();

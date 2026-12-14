@@ -1,30 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireHostApi } from "@/lib/tokama/hostApi";
-import { sendTokamaSms } from "@/lib/tokamaNotifications";
 import { sendPaidReservationConfirmation } from "@/lib/tokama/paymentConfirmation";
 
 type RouteContext = {
   params: Promise<{ reservationId: string }>;
 };
 
-function buildPaymentConfirmedSms(input: {
-  locale: string | null;
-  publicCode: string;
-}) {
-  if (input.locale === "en") {
-    return `Thank you for your payment for your TOKAMA stay.
-
-Reservation number: ${input.publicCode}
-
-We wish you a wonderful and peaceful stay.`;
-  }
-
-  return `Dziękujemy za opłacenie pobytu w TOKAMA.
-
-Numer rezerwacji: ${input.publicCode}
-
-Życzymy pięknego i spokojnego pobytu.`;
-}
 
 export async function POST(request: Request, context: RouteContext) {
   try {
@@ -36,7 +17,7 @@ export async function POST(request: Request, context: RouteContext) {
     const { data: reservation, error: reservationError } = await auth.supabase
       .from("tokama_reservations")
       .select(
-        "id, public_code, status, locale, guest_phone, payment_status, payment_method, payment_confirmed_at, payment_confirmation_sms_sent_at"
+        "id, public_code, status, locale, payment_status, payment_method, payment_confirmed_at"
       )
       .eq("id", reservationId)
       .maybeSingle();
@@ -103,53 +84,18 @@ export async function POST(request: Request, context: RouteContext) {
       }
     }
 
-    let smsStatus: "sent" | "already_sent" | "missing_phone" | "failed" = "already_sent";
-    let smsWarning: string | null = null;
-
-    if (!reservation.payment_confirmation_sms_sent_at) {
-      if (!reservation.guest_phone) {
-        smsStatus = "missing_phone";
-        smsWarning = "Płatność oznaczono jako opłaconą, ale rezerwacja nie ma numeru telefonu gościa.";
-      } else {
-        try {
-          await sendTokamaSms({
-            to: reservation.guest_phone,
-            text: buildPaymentConfirmedSms({
-              locale: reservation.locale,
-              publicCode: reservation.public_code || reservation.id,
-            }),
-          });
-
-          await auth.supabase
-            .from("tokama_reservations")
-            .update({
-              payment_confirmation_sms_sent_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", reservation.id);
-
-          smsStatus = "sent";
-        } catch (smsError) {
-          smsStatus = "failed";
-          smsWarning =
-            smsError instanceof Error
-              ? smsError.message
-              : "Płatność została zapisana, ale SMS nie został wysłany.";
-        }
-      }
-    }
-
+    let emailWarning: string | null = null;
     try {
       await sendPaidReservationConfirmation(auth.supabase, reservation.id);
     } catch (emailError) {
       console.error("[TOKAMA HOST] Guest payment confirmation email failed", emailError);
+      emailWarning = "Płatność zapisana, ale e-mail z potwierdzeniem nie został wysłany.";
     }
 
     return NextResponse.json({
       ok: true,
       reservation: updatedReservation,
-      smsStatus,
-      smsWarning,
+      emailWarning,
     });
   } catch (error) {
     return NextResponse.json(

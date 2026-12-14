@@ -103,7 +103,7 @@ export async function getKanzanOrderContext(orderId: string) {
       .order("created_at", { ascending: true }),
     supabase
       .from("tokama_reservations")
-      .select("id, public_code, guest_name, guest_phone, checkin, checkout")
+      .select("id, public_code, guest_name, guest_phone, guest_email, checkin, checkout")
       .eq("id", order.reservation_id)
       .maybeSingle(),
     supabase
@@ -144,6 +144,7 @@ export async function getKanzanOrderContext(orderId: string) {
           code: reservation.public_code,
           guestName: reservation.guest_name,
           guestPhone: reservation.guest_phone,
+          guestEmail: reservation.guest_email,
           checkin: reservation.checkin,
           checkout: reservation.checkout,
         }
@@ -173,20 +174,3 @@ export async function getKanzanOrderContext(orderId: string) {
   };
 }
 
-export function buildKanzanSms(
-  context: NonNullable<Awaited<ReturnType<typeof getKanzanOrderContext>>>,
-  link: string
-) {
-  const house = context.house?.code || "—";
-  const code = context.reservation?.code || context.order.code;
-  const guest = firstName(context.reservation?.guestName);
-
-  return [
-    "TOKAMA · zamówienie do potwierdzenia",
-    `Domek: ${house}`,
-    `Rezerwacja: ${code}`,
-    `Gość: ${guest}`,
-    `Kwota: ${formatKanzanMoney(context.order.guestTotalCents, context.order.currency)}`,
-    `Szczegóły i potwierdzenie: ${link}`,
-  ].join("\n");
-}

@@ -22,7 +22,7 @@
 
 .desktop h2 {
   margin: 0;
-  font: 400 clamp(38px, 4.5cqi, 68px) / 1 Georgia, serif;
+  font: 400 clamp(38px, 4.5cqi, 68px) / 1 var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   letter-spacing: -.04em;
 }
 
@@ -43,7 +43,7 @@
   gap: 12px;
   padding: 17px 0;
   color: inherit;
-  font: 400 16px / 1.4 Georgia, serif;
+  font: 400 16px / 1.4 var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   text-decoration: none;
   transition: opacity 180ms ease;
 }
@@ -84,10 +84,10 @@
     justify-content: space-between;
     align-items: center;
     font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .15em;
+    font-weight: 400;
+    letter-spacing: 0.005em;
     list-style: none;
-    text-transform: uppercase;
+    text-transform: none;
     cursor: pointer;
   }
 
@@ -113,3 +113,20 @@
     padding-left: 18px;
   }
 }
+
+
+/* ===== Table of contents — calm card (redesign 2026-11) ===== */
+.section { padding:clamp(32px,4vw,48px) var(--tk-gutter,20px) 0; border:0; background:#fff; }
+.desktop { width:min(700px,100%); margin:0 auto; padding:24px 28px; border:1px solid #ececec; border-radius:20px; }
+.desktop > p { margin:0 0 6px; color:#8a8a8a; font-size:12.5px; font-weight:400; letter-spacing:0; text-transform:none; }
+.desktop h2 { margin:0 0 14px !important; font-size:22px !important; font-weight:300; letter-spacing:-.02em !important; }
+.desktop h2::before { content:none !important; }
+.section ol { border-top:0; counter-reset:toc; display:grid; gap:2px; }
+.section li { border-bottom:0; counter-increment:toc; }
+.section li > a { display:flex; align-items:baseline; gap:12px; padding:9px 12px; border-radius:12px; color:#1f1f1f; font-size:15px; line-height:1.45; text-decoration:none; transition:background .2s; }
+.section li > a::before { content:counter(toc, decimal-leading-zero); flex:0 0 auto; color:#9a9a9a; font-size:12px; font-variant-numeric:tabular-nums; }
+.section li > a:hover { background:#f6f6f6; }
+.section li > a span, .section li > a b { color:inherit; }
+.nested > a { padding-left:40px !important; font-size:14px !important; color:#5f5f5f !important; }
+.mobile { width:min(700px,100%); margin:0 auto; border:1px solid #ececec; border-radius:18px; padding:4px 16px; }
+.mobile summary { padding:12px 0; font-size:15px; cursor:pointer; }

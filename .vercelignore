@@ -1,0 +1,8 @@
+.env*
+!.env.example
+.next
+.next-check
+node_modules
+*.before*
+*.bak
+*.backup*

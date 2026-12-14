@@ -11,10 +11,10 @@
 .header p,
 .copy p {
   margin: 0 0 20px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .header h2 {
@@ -86,10 +86,10 @@
 
 .copy > span {
   margin-top: auto;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .card:hover {
@@ -150,3 +150,20 @@
     font-size: 30px;
   }
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.card,.media{border-radius:var(--tk-radius,16px)}
+
+
+/* ===== Related articles — cards like the rest of the site (redesign 2026-11) ===== */
+.section { padding:clamp(56px,6vw,84px) var(--tk-gutter,20px); border:0; background:#f6f6f6; }
+.header { width:min(1200px,100%); margin:0 auto 24px; }
+.header p { color:#8a8a8a; font-size:12.5px; letter-spacing:0; text-transform:none; }
+.header h2 { font-size:clamp(28px,2.6vw,36px) !important; font-weight:300; letter-spacing:-.03em; }
+.grid { width:min(1200px,100%); margin:0 auto; gap:14px; }
+.card { overflow:hidden; border:0; border-radius:20px; background:#fff; color:#1f1f1f; text-decoration:none; transition:transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease; }
+.card:hover { transform:translateY(-4px); box-shadow:0 20px 44px rgba(0,0,0,.08); }
+.media { overflow:hidden; }
+.media img { transition:transform 1s cubic-bezier(.16,1,.3,1); }
+.card:hover .media img { transform:scale(1.04); }
+.copy { padding:18px 20px 22px; }

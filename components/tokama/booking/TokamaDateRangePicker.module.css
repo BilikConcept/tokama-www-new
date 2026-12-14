@@ -23,10 +23,10 @@
 .selectedDate span {
   margin-bottom: 10px;
   color: rgba(0, 0, 0, 0.48);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .selectedDate strong {
@@ -55,10 +55,10 @@
   margin: 0;
   text-align: center;
   color: rgba(0, 0, 0, 0.52);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .calendarHeader button {
@@ -116,10 +116,10 @@
   place-items: center;
   height: 24px;
   color: rgba(0, 0, 0, 0.42);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .empty {
@@ -192,10 +192,10 @@
 
 .footer span {
   color: rgba(0, 0, 0, 0.5);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .legend { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -299,7 +299,7 @@
 
 .month h3 {
   color: #111;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: 19px;
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -329,12 +329,12 @@
 }
 .day.start i, .day.end i { background: #fff; }
 .rangeSummary { display:flex;align-items:center;justify-content:center;gap:12px;margin:-8px 0 24px;padding:12px 16px;border:1px solid #111;background:#fff;text-align:center;animation:rangeSummaryIn .35s cubic-bezier(.22,1,.36,1) both }
-.rangeSummary span { color:rgba(17,17,17,.5);font-size:9px;letter-spacing:.14em;text-transform:uppercase }
+.rangeSummary span { color:rgba(17,17,17,.5);font-size: 12px;letter-spacing: 0.005em;text-transform: none }
 .rangeSummary strong { font-size:12px;font-weight:500 }
 .rangeSummary i { margin:0 6px;font-style:normal }
 .day.range { background:#deded9;box-shadow:inset 0 1px 0 rgba(17,17,17,.08),inset 0 -1px 0 rgba(17,17,17,.08) }
 .day.start,.day.end { z-index:2;box-shadow:0 0 0 3px #fff,0 0 0 4px #111 }
-.day b { position:absolute;left:50%;bottom:-12px;z-index:3;transform:translateX(-50%);color:#111;font-size:7px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap }
+.day b { position:absolute;left:50%;bottom:-12px;z-index:3;transform:translateX(-50%);color:#111;font-size: 12px;font-weight: 400;letter-spacing: 0.005em;text-transform: none;white-space:nowrap }
 @keyframes rangeSummaryIn { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:none} }
 
 .footer {
@@ -351,4 +351,129 @@
     border-radius: 0;
   }
   .rangeSummary { align-items:flex-start;flex-direction:column;gap:5px;text-align:left }
+}
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.rangeSummary{border-radius:var(--tk-radius,16px)}
+
+/* ===== Redesign 2026-11: clearer calendar ===== */
+.selectedDates { gap:10px; border:0; }
+.selectedDate { padding:14px 18px; background:#f6f6f6; border:1px solid transparent; border-radius:16px; }
+.selectedDate span { color:#8a8a8a; font-size:12px; letter-spacing:0; text-transform:none; }
+.selectedDate strong { font-weight:400; font-size:16px; }
+.calendar { border:0; }
+.calendarHeader { border:0; }
+.calendarHeader button { width:42px; height:42px; border-radius:999px; border:1px solid #e2e2e2; background:#fff; }
+.calendarHeader button:hover:not(:disabled) { background:#1f1f1f; color:#fff; border-color:#1f1f1f; }
+.rangeSummary { margin:14px 0 4px; padding:12px 16px; background:#1f1f1f; color:#fff; border:0; border-radius:999px; }
+.rangeSummary span { color:rgba(255,255,255,.6); }
+.month > :first-child { font-weight:300; letter-spacing:-.02em; }
+.week { color:#8a8a8a; }
+.days { gap:4px 0; }
+.day { border-radius:999px; transition:background .15s,color .15s; }
+.day:hover:not(:disabled) { background:#ececec; }
+.day:disabled { opacity:.32; }
+.range { background:#efefef; border-radius:0; }
+.start, .end { background:#1f1f1f !important; color:#fff !important; border-radius:999px !important; }
+.start b, .end b { color:#fff; }
+.footer { border-top:1px solid #ececec; }
+.legend { color:#8a8a8a; font-size:12px; letter-spacing:0; }
+.day.range { background:#efefef !important; color:#1f1f1f !important; }
+.day.start, .day.end { box-shadow:none !important; outline:0; }
+
+/* ===== Redesign 2026-11 v2: range selection as one continuous band ===== */
+.days { gap:6px 0 !important; }
+.empty { height:44px; }
+.day, .day:hover:not(:disabled), .day.calm, .day.popular, .day.hot,
+.day.calm:hover:not(:disabled), .day.popular:hover:not(:disabled), .day.hot:hover:not(:disabled),
+.start, .end, .start:hover:not(:disabled), .end:hover:not(:disabled) {
+  height:44px; background:transparent !important; border-radius:0 !important; box-shadow:none !important;
+  color:#1f1f1f !important; isolation:isolate;
+}
+/* the circle */
+.day::before {
+  content:""; position:absolute; z-index:-1;
+  top:50%; left:50%; width:40px; height:40px; max-width:100%;
+  transform:translate(-50%,-50%) scale(.6);
+  border-radius:999px; background:transparent;
+  transition:background .2s ease, transform .3s cubic-bezier(.3,1.5,.5,1);
+}
+.day:hover:not(:disabled)::before { background:#ececec; transform:translate(-50%,-50%) scale(1); }
+.day:disabled { opacity:.28; cursor:not-allowed; }
+
+/* the band between arrival and departure */
+.day.range { background:#f0f0f0 !important; }
+.day.range:nth-child(7n+1) { border-radius:999px 0 0 999px !important; }
+.day.range:nth-child(7n) { border-radius:0 999px 999px 0 !important; }
+.days:has(.end) .day.start { background:linear-gradient(90deg, transparent 50%, #f0f0f0 50%) !important; }
+.day.end { background:linear-gradient(90deg, #f0f0f0 50%, transparent 50%) !important; }
+.days:has(.end) .day.start:nth-child(7n), .day.end:nth-child(7n+1) { background:transparent !important; }
+
+/* arrival / departure: black circles that pop in */
+.day.start, .day.end { color:#fff !important; z-index:1; }
+.day.start::before, .day.end::before {
+  background:#1f1f1f; transform:translate(-50%,-50%) scale(1);
+  animation:tkDayPop .45s cubic-bezier(.3,1.7,.5,1);
+  box-shadow:0 6px 16px rgba(0,0,0,.18);
+}
+.day.start span, .day.end span { transform:translateY(-4px); font-weight:500; }
+.day b {
+  position:absolute; left:50%; bottom:7px; top:auto; z-index:1;
+  transform:translateX(-50%);
+  color:rgba(255,255,255,.75) !important; font-size:9px !important; font-weight:400 !important; line-height:1;
+  pointer-events:none;
+}
+
+/* availability: a small coloured dot instead of tinted cells */
+.day i { right:auto; left:50%; bottom:4px; width:4px; height:4px; transform:translateX(-50%); }
+.day.calm i { background:#3a9a5b; }
+.day.popular i { background:#d39b2a; }
+.day.hot i { background:#d0463b; }
+.day.start i, .day.end i { display:none; }
+
+.legend i { border-radius:999px; }
+.legend span i { width:8px; height:8px; }
+
+@keyframes tkDayPop { 0% { transform:translate(-50%,-50%) scale(.4); } 100% { transform:translate(-50%,-50%) scale(1); } }
+
+@media (max-width:600px) {
+  .months { grid-template-columns:1fr !important; }
+  .months > .month:nth-child(2) { display:none; }
+  .day, .empty { height:42px; }
+  .day::before { width:38px; height:38px; }
+  .selectedDates { grid-template-columns:1fr 1fr; }
+  .selectedDate { padding:10px 12px; }
+  .selectedDate strong { font-size:14px; }
+  .rangeSummary { border-radius:16px; font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) { .day::before { transition:none; animation:none !important; } }
+
+/* Fit step 1 on one screen: day size follows viewport height */
+@media (min-width:981px) {
+  .wrap { gap:10px; }
+  .selectedDates { gap:10px; }
+  .selectedDate { min-height:0; padding:10px 16px; }
+  .selectedDate span { margin-bottom:2px; }
+  .rangeSummary { display:none; }
+  .calendarHeader { min-height:0; margin:0; }
+  .calendarHeader button { width:36px; height:36px; }
+  .month h3 { margin:0 0 4px; font-size:17px; }
+  .week { margin-bottom:2px; }
+  .week span { height:20px; }
+  .days { gap:clamp(2px,.5vh,6px) 0 !important; }
+  .day, .empty { height:clamp(30px,4.3vh,44px) !important; }
+  .day::before { width:clamp(30px,4.3vh,40px); height:clamp(30px,4.3vh,40px); }
+  .day b { bottom:clamp(3px,.6vh,7px); }
+  .day.start span, .day.end span { transform:translateY(clamp(-4px,-.4vh,-2px)); }
+  .footer { padding-top:8px; margin-top:4px; }
+}
+@media (max-width:980px) {
+  .rangeSummary { display:none; }
+  .wrap { gap:10px; }
+  .selectedDate { min-height:0; padding:10px 14px; }
+  .calendarHeader { margin:0; }
+  .calendarHeader button { width:38px; height:38px; }
+  .day, .empty { height:40px !important; }
+  .days { gap:2px 0 !important; }
+  .week span { height:22px; }
 }

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { readOnlyFetch } from "@/lib/readOnly";
 
 export function getSupabaseAdmin() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -13,5 +14,6 @@ export function getSupabaseAdmin() {
       persistSession: false,
       autoRefreshToken: false,
     },
+    global: { fetch: readOnlyFetch() },
   });
 }

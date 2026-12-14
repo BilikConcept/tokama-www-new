@@ -70,9 +70,9 @@ main {
 .section-kicker {
   margin: 0 0 22px;
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .section-placeholder h2 {
@@ -86,7 +86,7 @@ main {
 }
 
 .section-placeholder h2 em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 380;
   letter-spacing: -0.085em;
 }
@@ -369,4 +369,141 @@ main {
   main:has(#tokama-payment-element-wrap) p {
     max-width: 100%;
   }
+}
+
+
+/* ==========================================================================
+   TOKAMA redesign 2026-11 — quiet monochrome, inspired by mmhairshop.com.
+   Visual layer only: no markup, copy, URLs or metadata are changed here.
+   ========================================================================== */
+:root {
+  --tk-ink: #1f1f1f;
+  --tk-muted: #8a8a8a;
+  --tk-soft: #5f5f5f;
+  --tk-line: #ececec;
+  --tk-paper: #ffffff;
+  --tk-stone: #f6f6f6;
+  --tk-radius: 16px;
+  --tk-radius-sm: 12px;
+  --tk-gutter: 20px;
+  --background: var(--tk-paper);
+  --foreground: var(--tk-ink);
+  --muted: var(--tk-muted);
+  --line: var(--tk-line);
+}
+
+@media (max-width: 700px) {
+  :root { --tk-gutter: 12px; }
+}
+
+html { font-variant-emoji: text; }
+html, body { overflow-x: clip; }
+
+body {
+  color: var(--tk-ink);
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { color: #fff; background: var(--tk-ink); }
+
+/* Headings: light, tight DM Sans like mmhairshop. Accent <em> stays in the
+   markup but reads as a soft grey instead of a serif italic. */
+:is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif !important;
+  font-weight: 300 !important;
+  letter-spacing: -0.035em !important;
+}
+
+:is(h1, h2, h3, h4, h5, h6) :is(em, i) {
+  font-family: inherit !important;
+  font-style: normal !important;
+  font-weight: inherit !important;
+  color: color-mix(in srgb, currentColor 52%, transparent);
+  letter-spacing: inherit !important;
+}
+
+:focus-visible { outline: 2px solid var(--tk-ink); outline-offset: 3px; }
+
+input, select, textarea, button { font-family: inherit; }
+
+.section-kicker {
+  color: var(--tk-muted);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.section-placeholder h2 { font-weight: 300; letter-spacing: -0.04em; }
+.section-placeholder h2 em { font-style: normal; }
+
+/* ===== Redesign 2026-11: motion layer (visual only) ===== */
+@keyframes tkFade { from { opacity:0; } to { opacity:1; } }
+@keyframes tkDrop { from { translate:0 -100%; } to { translate:0 0; } }
+@keyframes tkReveal { from { opacity:0; translate:0 36px; } to { opacity:1; translate:0 0; } }
+@keyframes tkRevealImg { from { opacity:.2; scale:1.1; } to { opacity:1; scale:1; } }
+@keyframes tkLine { from { scale:0 1; } to { scale:1 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  main:not([class*="shell"]):not([class*="login"]) { animation: tkFade .8s ease both; }
+  body > header, body header:first-of-type { animation: tkDrop .7s cubic-bezier(.2,.8,.2,1) both; }
+
+  /* Scroll-driven reveals (Chrome, Edge, Safari 26+). Older browsers simply show content. */
+  @supports (animation-timeline: view()) {
+    main:not([class*="shell"]):not([class*="login"]):not(:has([data-booking-step])) :is(h2, h3, blockquote) {
+      animation: tkReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    main:not([class*="shell"]):not([class*="login"]):not(:has([data-booking-step])) :is(section, article) > :is(p, ul, ol) {
+      animation: tkReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+    }
+    main:not([class*="shell"]):not([class*="login"]):not(:has([data-booking-step])) :is(picture, figure, a, div) > img:not([src*="logo"]):not([alt=""]) {
+      animation: tkRevealImg linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    footer :is(h2, nav, ul, form) {
+      animation: tkReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+
+  /* Hover micro-interactions */
+  main a[class], main button:not(:disabled), footer a[class], header a[class], header button {
+    transition: translate .35s cubic-bezier(.2,.8,.2,1), background-color .25s ease, color .25s ease, border-color .25s ease, box-shadow .35s ease, opacity .25s ease;
+  }
+  main a[class]:hover, main button:not(:disabled):not([aria-label*="dzień"]):hover { translate:0 -2px; }
+  :is(a, button):hover > svg, :is(a, button):hover > [aria-hidden="true"] { translate:3px -3px; transition: translate .35s cubic-bezier(.3,1.6,.5,1); }
+  :is(a, button) > svg, :is(a, button) > [aria-hidden="true"] { transition: translate .35s cubic-bezier(.3,1.6,.5,1); }
+  main a img { transition: scale 1.1s cubic-bezier(.2,.8,.2,1); }
+  main a:hover img { scale:1.04; }
+  footer a:not([class]) { background:linear-gradient(currentColor,currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s cubic-bezier(.2,.8,.2,1); }
+  footer a:not([class]):hover { background-size:100% 1px; }
+}
+
+/* Intro layer: hidden before paint unless the boot script allowed it (also hidden without JS). */
+html:not([data-tk-intro="on"]) [data-tk-intro-layer] { display:none !important; }
+
+/* Every clickable element: press + release, and disclosure open/close */
+:root { interpolate-size: allow-keywords; }
+@media (prefers-reduced-motion: no-preference) {
+  :where(a, button, [role="button"], summary, label, select, input[type="checkbox"], input[type="radio"]) {
+    transition-property: scale, translate, background-color, color, border-color, box-shadow, opacity;
+    transition-duration: .35s;
+    transition-timing-function: cubic-bezier(.3,1.5,.5,1);
+  }
+  :where(a, button, [role="button"], summary, label):active:not(:disabled) { scale: .965; transition-duration: .12s; }
+  :where(input[type="checkbox"], input[type="radio"]):checked { animation: tkTick .35s cubic-bezier(.3,1.7,.5,1); }
+  @keyframes tkTick { 0% { scale: .6; } 100% { scale: 1; } }
+
+  details::details-content {
+    block-size: 0; overflow: clip; opacity: 0;
+    transition: block-size .45s cubic-bezier(.2,.8,.2,1), opacity .35s ease, content-visibility .45s allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+  summary { cursor: pointer; }
 }

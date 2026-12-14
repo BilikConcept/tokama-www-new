@@ -13,10 +13,10 @@
 
 .eyebrow {
   margin: 0 0 28px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .hero h1,
@@ -40,10 +40,10 @@
 .articleMeta {
   margin: 28px 0 -12px;
   color: rgba(17, 17, 17, 0.58);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .grid {
@@ -152,8 +152,8 @@
   color: inherit;
   font-size: 13px;
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  text-transform: none;
+  letter-spacing: 0.005em;
 }
 
 .cta {
@@ -231,3 +231,7 @@
     padding: 75px 24px;
   }
 }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+.cta{border-radius:999px}
+.card,.cardMedia{border-radius:var(--tk-radius,16px)}

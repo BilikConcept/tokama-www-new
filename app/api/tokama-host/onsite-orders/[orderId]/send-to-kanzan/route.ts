@@ -2,9 +2,11 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isHostApiRequest, unauthorizedResponse } from "@/lib/tokama/hostAuth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { sendTokamaSms } from "@/lib/tokamaNotifications";
+import { sendTokamaEmail } from "@/lib/tokamaNotifications";
+import { buildKanzanOrderEmail } from "@/lib/tokama/emails/kanzan";
 import {
-  buildKanzanSms,
+  firstName,
+  formatKanzanMoney,
   getKanzanOrderContext,
   hashKanzanToken,
 } from "@/lib/tokama/kanzanVendor";
@@ -27,14 +29,15 @@ export async function POST(request: Request, context: Context) {
     );
   }
 
-  const kanzanPhone = String(process.env.KANZAN_SMS_PHONE || "").trim();
+  // Redesign 2026-11: orders go to KANZAN by e-mail (SMS removed).
+  const kanzanEmail = String(process.env.KANZAN_ORDER_EMAIL || "").trim();
   const publicUrl = String(process.env.TOKAMA_PUBLIC_URL || "")
     .trim()
     .replace(/\/+$/, "");
 
-  if (!kanzanPhone) {
+  if (!kanzanEmail) {
     return NextResponse.json(
-      { ok: false, message: "Brakuje numeru KANZAN w konfiguracji." },
+      { ok: false, message: "Brakuje adresu e-mail KANZAN (KANZAN_ORDER_EMAIL) w konfiguracji." },
       { status: 500 }
     );
   }
@@ -104,9 +107,17 @@ export async function POST(request: Request, context: Context) {
   const link = `${publicUrl}/kanzan/realizacja/${encodeURIComponent(token)}`;
 
   try {
-    await sendTokamaSms({
-      to: kanzanPhone,
-      text: buildKanzanSms(order, link),
+    await sendTokamaEmail({
+      to: kanzanEmail,
+      ...buildKanzanOrderEmail({
+        houseCode: order.house?.code || "—",
+        reservationCode: order.reservation?.code || order.order.code,
+        guestFirstName: firstName(order.reservation?.guestName),
+        amount: formatKanzanMoney(order.order.guestTotalCents, order.order.currency),
+        link,
+        items: order.items.map((item) => ({ name: item.name, quantity: item.quantity })),
+        note: order.order.note,
+      }),
     });
   } catch (error) {
     await supabase
@@ -122,8 +133,8 @@ export async function POST(request: Request, context: Context) {
       {
         ok: false,
         message: error instanceof Error
-          ? `Nie udało się wysłać SMS-a do KANZAN: ${error.message}`
-          : "Nie udało się wysłać SMS-a do KANZAN.",
+          ? `Nie udało się wysłać e-maila do KANZAN: ${error.message}`
+          : "Nie udało się wysłać e-maila do KANZAN.",
       },
       { status: 502 }
     );

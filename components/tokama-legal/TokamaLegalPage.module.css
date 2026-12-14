@@ -102,9 +102,9 @@
 .updated {
   margin: 0 0 19px;
   color: rgba(17, 17, 17, 0.56);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .heading h1 {

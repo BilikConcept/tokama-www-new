@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { findDiscountCode, normalizeDiscountCode } from "@/lib/tokama/discounts";
+import { explainUnavailableDiscount, findDiscountCode, normalizeDiscountCode } from "@/lib/tokama/discounts";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +19,12 @@ export async function POST(request: Request) {
     const discount = await findDiscountCode(getSupabaseAdmin(), code, body?.checkin);
 
     if (!discount) {
+      const reason = await explainUnavailableDiscount(getSupabaseAdmin(), code, body?.checkin, body?.locale === "en" ? "en" : "pl").catch(() => null);
       return NextResponse.json(
         {
           ok: false,
           code: "INVALID_DISCOUNT_CODE",
-          message: "Kod jest nieprawidłowy, nieaktywny lub wygasł.",
+          message: reason || "Kod jest nieprawidłowy, nieaktywny lub wygasł.",
         },
         { status: 404 }
       );
@@ -34,7 +35,9 @@ export async function POST(request: Request) {
         ok: true,
         discount: {
           code: discount.code,
-          discountPercent: Number(discount.discount_percent),
+          discountType: discount.discount_type === "amount" ? "amount" : "percent",
+          discountPercent: discount.discount_type === "amount" ? 0 : Number(discount.discount_percent),
+          discountAmountCents: discount.discount_type === "amount" ? Number(discount.discount_amount_cents || 0) : 0,
         },
       },
       { headers: { "Cache-Control": "no-store" } }

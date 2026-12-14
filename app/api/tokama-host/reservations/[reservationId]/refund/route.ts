@@ -4,12 +4,9 @@ import { requireHostApi } from "@/lib/tokama/hostApi";
 import { getP24RefundDetails, refundP24Transaction } from "@/lib/payments/p24";
 import { validateRefundPin, verifyRefundPin } from "@/lib/tokama/refundPin";
 import { sendTokamaEmail } from "@/lib/tokamaNotifications";
-import { escapeEmailHtml, tokamaGuestEmail } from "@/lib/tokama/emailTemplate";
+import { buildRefundEmail } from "@/lib/tokama/emails/refund";
 
 type RouteContext = { params: Promise<{ reservationId:string }> };
-function dateLabel(value:string, locale:"pl"|"en") {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pl-PL", { day:"numeric", month:"long", year:"numeric", timeZone:"UTC" }).format(new Date(`${value}T12:00:00Z`));
-}
 
 export async function POST(request:Request, context:RouteContext) {
   const auth = await requireHostApi(request);
@@ -47,8 +44,8 @@ export async function POST(request:Request, context:RouteContext) {
   await auth.supabase.from("tokama_reservations").update({ status:"cancelled", payment_status:paymentStatus, updated_at:now }).eq("id", reservation.id);
 
   if (reservation.guest_email) {
-    const locale:"pl"|"en" = reservation.locale === "en" ? "en" : "pl"; const english=locale === "en";
-    await sendTokamaEmail({ to:reservation.guest_email, subject:english?`TOKAMA — refund for ${reservation.public_code}`:`TOKAMA — zwrot za pobyt ${reservation.public_code}`, html:tokamaGuestEmail({ eyebrow:english?"REFUND REQUESTED":"ZWROT ZLECONY", content:`<h1 style="margin:0 0 18px;font:400 38px/1.05 Georgia,serif">${english?`Dear ${escapeEmailHtml(reservation.guest_name)},`:`${escapeEmailHtml(reservation.guest_name)}, zwrot został zlecony.`}</h1><p style="margin:0 auto 26px;max-width:480px;color:#555;line-height:1.7">${english?"We have submitted the refund through Przelewy24. The funds will return through the original payment method.":"Zleciliśmy zwrot przez Przelewy24. Środki wrócą tą samą metodą, którą opłacono rezerwację."}</p><div style="padding:22px;border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;line-height:1.8"><strong>${escapeEmailHtml(reservation.public_code)}</strong><br>${dateLabel(reservation.checkin,locale)} — ${dateLabel(reservation.checkout,locale)}</div>` }) });
+    const locale:"pl"|"en" = reservation.locale === "en" ? "en" : "pl";
+    await sendTokamaEmail({ to:reservation.guest_email, ...buildRefundEmail(reservation, locale)});
   }
   return NextResponse.json({ ok:true, refundPending:!existingRefund, refunded:Boolean(existingRefund), pinRequired:true });
 }

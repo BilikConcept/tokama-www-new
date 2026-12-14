@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { buildEventInquiryEmail } from "@/lib/tokama/emails/eventInquiry";
+import { buildEventAutoReplyEmail } from "@/lib/tokama/emails/guestJourney";
+import { sendTokamaEmail } from "@/lib/tokamaNotifications";
 
 type Inquiry = {
   name?: string;
@@ -14,9 +17,6 @@ type Inquiry = {
 const clean = (value: unknown, maxLength: number) =>
   typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
-}[character] || character));
 
 export async function POST(request: Request) {
   let data: Inquiry;
@@ -68,8 +68,7 @@ export async function POST(request: Request) {
       from,
       to: [to],
       reply_to: email,
-      subject: `Zapytanie eventowe — ${name}`,
-      html: `<div style="margin:0;padding:32px 12px;background:#fff;font-family:Arial,sans-serif;color:#111"><table role="presentation" width="100%" style="max-width:620px;margin:auto;border-collapse:collapse;border:1px solid #e5e5e5"><tr><td style="padding:28px;text-align:center;border-bottom:1px solid #e5e5e5"><img src="https://tokama-www-new.vercel.app/tokama-logo.svg" width="142" alt="TOKAMA" style="display:inline-block;border:0;height:auto"><p style="margin:8px 0 0;font-size:9px;letter-spacing:3px;color:#777">NOWE ZAPYTANIE EVENTOWE</p></td></tr><tr><td style="padding:38px 34px"><h1 style="margin:0 0 24px;font:400 34px/1.1 Georgia,serif">${escapeHtml(name)}</h1><p style="line-height:1.7"><strong>E-mail:</strong> ${escapeHtml(email)}<br><strong>Telefon:</strong> ${escapeHtml(phone || "—")}<br><strong>Rodzaj wydarzenia:</strong> ${escapeHtml(eventType || "—")}<br><strong>Planowany termin:</strong> ${escapeHtml(eventDate || "—")}<br><strong>Liczba gości:</strong> ${escapeHtml(guests || "—")}</p><p style="margin-top:28px;padding-top:24px;border-top:1px solid #e5e5e5;color:#555;line-height:1.7;white-space:pre-line">${escapeHtml(message)}</p></td></tr></table></div>`,
+      ...buildEventInquiryEmail({ name, email, phone, eventType, eventDate, guests, message }),
       text: [
         "Nowe zapytanie z formularza Eventy TOKAMA",
         "",
@@ -92,6 +91,13 @@ export async function POST(request: Request) {
       { ok: false, error: "Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz na kontakt@tokama.pl." },
       { status: 502 }
     );
+  }
+
+  // Redesign 2026-11: confirm to the sender that the inquiry arrived (never blocks the response).
+  try {
+    await sendTokamaEmail({ to: email, ...buildEventAutoReplyEmail({ name, eventType, eventDate, guests }) });
+  } catch (autoReplyError) {
+    console.error("TOKAMA events auto-reply error:", autoReplyError instanceof Error ? autoReplyError.message : autoReplyError);
   }
 
   return NextResponse.json({ ok: true });

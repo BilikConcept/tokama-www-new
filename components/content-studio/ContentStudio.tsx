@@ -9,33 +9,43 @@ import { usePathname, useRouter } from "next/navigation";
 import { blogArticles } from "@/app/blog/data";
 import { MEDIA_ACCEPT, validateMediaFile } from "@/lib/content-studio/media-upload";
 import { BLOCK_TYPES, createBlock, type BlockType, type StudioBlock } from "@/lib/content-studio/types";
-import { resolveDeposit, type DepositType } from "@/lib/payments/deposit";
 import { ArticlePresentation } from "./ArticlePresentation";
 import type { ArticleRendererMedia } from "./ArticleRenderer";
 import styles from "./ContentStudio.bilik.module.css";
+import { HostMailSettings, HostNewsletter } from "./HostCommunications";
+import { HostAnalytics } from "./HostAnalytics";
+import { HostEmailTemplates } from "./HostEmailTemplates";
+import { HostStays } from "./HostStays";
+import { READ_ONLY, readOnlyFetch } from "@/lib/readOnly";
+import host from "./ContentStudio.host.module.css";
+import { HostAdmins } from "./HostAdmins";
+import { HostNotifications } from "./HostNotifications";
+import { SocialGenerator } from "./SocialGenerator";
 
 type Row = Record<string, any>;
-type Tab = "dashboard" | "stays" | "calendars" | "pricing" | "discounts" | "packages" | "individual-offers" | "media" | "website-media" | "articles" | "sections";
-const labels: Record<Tab, string> = { dashboard: "Home", stays: "Pobyty", calendars: "Kalendarze", pricing: "Ceny", discounts: "Rabaty", packages: "Pakiety", "individual-offers": "Oferty indywidualne", media: "Media", "website-media": "Strona", articles: "Artykuły", sections: "Sekcje" };
-const paths: Record<Tab, string> = { dashboard: "/admin", stays: "/admin/pobyty", calendars: "/admin/kalendarze", pricing: "/admin/ceny", discounts: "/admin/rabaty", packages: "/admin/pakiety", "individual-offers": "/admin/oferty-indywidualne", media: "/admin/media", "website-media": "/admin/strona", articles: "/admin/artykuly", sections: "/admin/sekcje" };
+type Tab = "emails" | "newsletter" | "settings" | "analytics" | "dashboard" | "stays" | "calendars" | "pricing" | "discounts" | "packages" | "individual-offers" | "media" | "website-media" | "articles" | "social" | "sections";
+const labels: Record<Tab, string> = { emails: "Maile", newsletter: "Newsletter", settings: "Ustawienia", analytics: "Analityka", dashboard: "Home", stays: "Pobyty", calendars: "Kalendarze", pricing: "Ceny", discounts: "Rabaty", packages: "Pakiety", "individual-offers": "Oferty indywidualne", media: "Media", "website-media": "Strona", articles: "Artykuły", social: "Social", sections: "Sekcje" };
+const adminNavigation: Tab[] = [
+  "dashboard", "stays", "calendars", "pricing", "discounts", "packages",
+  "individual-offers", "media", "website-media", "articles", "social", "sections", "emails", "settings",
+];
+
+const paths: Record<Tab, string> = { emails: "/admin/maile", newsletter: "/admin/newsletter", settings: "/admin/ustawienia", analytics: "/admin/analityka", dashboard: "/admin", stays: "/admin/pobyty", calendars: "/admin/kalendarze", pricing: "/admin/ceny", discounts: "/admin/rabaty", packages: "/admin/pakiety", "individual-offers": "/admin/oferty-indywidualne", media: "/admin/media", "website-media": "/admin/strona", articles: "/admin/artykuly", social: "/admin/social", sections: "/admin/sekcje" };
 const pathTabs = Object.fromEntries(Object.entries(paths).map(([tab, path]) => [path, tab])) as Record<string, Tab>;
-const heroCopy: Record<Tab, { eyebrow: string; title: React.ReactNode; text: string }> = {
-  dashboard: { eyebrow: "TOKAMA OPERATING SYSTEM", title: <>Twoja TOKAMA.<br />Jedno <em>workspace</em>.</>, text: "Pakiety, treści, media i wszystkie pobyty w jednym prywatnym centrum zarządzania." },
-  stays: { eyebrow: "BOOKING & HOST", title: <>Pobyty i <em>rezerwacje</em>.</>, text: "Akceptuj prośby, wysyłaj płatności i zarządzaj pobytami z tej samej bazy co HOSTapp." },
-  calendars: { eyebrow: "AVAILABILITY HUB", title: <>Jeden kalendarz.<br /><em>Zero kolizji</em>.</>, text: "Połącz TO, KA i MA z Booking.com oraz AlohaCamp, kontroluj blokady i sprawdzaj stan każdej synchronizacji." },
-  pricing: { eyebrow: "DYNAMIC PRICING", title: <>Ceny pod Twoją<br /><em>kontrolą</em>.</>, text: "Ustaw cenę bazową oraz reguły dla sezonów, weekendów, świąt i wybranych dni tygodnia." },
-  discounts: { eyebrow: "DISCOUNT CENTER", title: <>Kody i <em>rabaty</em>.</>, text: "Twórz promocje ograniczone terminem i dniami tygodnia, a ich wykorzystanie kontroluj w jednym miejscu." },
-  packages: { eyebrow: "STAY PACKAGES", title: <>Pakiety <em>pobytowe</em>.</>, text: "Twórz oferty, przypisuj zdjęcia i łącz je bezpośrednio z systemem rezerwacji." },
-  "individual-offers": { eyebrow: "PRIVATE PROPOSALS", title: <>Oferty szyte<br /><em>na miarę</em>.</>, text: "Twórz, zapisuj i wysyłaj klientom indywidualne propozycje pobytu w standardzie TOKAMA." },
-  media: { eyebrow: "MEDIA LIBRARY", title: <>Zdjęcia i <em>nagrania</em>.</>, text: "Jedna biblioteka wszystkich materiałów TOKAMY wraz z opisami, tagami i użyciem." },
-  "website-media": { eyebrow: "WEBSITE MEDIA", title: <>Cała strona w <em>jednym miejscu</em>.</>, text: "Zarządzaj mediami przypisanymi do każdej ważnej sekcji strony TOKAMA." },
-  articles: { eyebrow: "ARTICLE STUDIO", title: <>Opowieści i <em>journal</em>.</>, text: "Zaawansowany kreator blokowy do publikowania historii TOKAMY." },
-  sections: { eyebrow: "GLOBAL SECTIONS", title: <>Sekcje i <em>szablony</em>.</>, text: "Buduj elementy wielokrotnego użytku i spójne szablony publikacji." },
-};
+
 const blockLabels: Record<BlockType, string> = { text:"Tekst", eyebrow:"Eyebrow", headline:"Headline", "full-width-image":"Zdjęcie full width", "full-bleed-image":"Zdjęcie full bleed", "portrait-image":"Zdjęcie portrait", "landscape-image":"Zdjęcie landscape", "image-text":"Zdjęcie + tekst", "text-image":"Tekst + zdjęcie", "two-images":"2 zdjęcia", "three-images":"3 zdjęcia", "editorial-grid":"Editorial grid", "horizontal-gallery":"Galeria pozioma", carousel:"Karuzela", quote:"Cytat", video:"Wideo", "cottage-card":"Karta domku", "package-card":"Karta pakietu", "booking-cta":"Booking CTA", "experience-card":"Karta atrakcji", "kanzan-card":"Karta KANZAN", amenities:"Udogodnienia", "related-stay":"Powiązany pobyt" };
 
+// Redesign 2026-11: each admin area gets its own TOKAMA film in the heading banner.
+function headingFilm(tab: string) {
+  if (tab === "dashboard") return "/desktop/main-hero.mp4";
+  if (tab === "stays" || tab === "calendars") return "/desktop/sauna.mp4";
+  if (tab === "pricing" || tab === "discounts" || tab === "packages" || tab === "individual-offers") return "/desktop/jacuzzi.mp4";
+  if (tab === "media" || tab === "website-media" || tab === "articles" || tab === "sections") return "/desktop/sala.mp4";
+  return "/desktop/basen.mp4";
+}
+
 function supabaseBrowser() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: true } });
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: true }, global: { fetch: readOnlyFetch() } });
 }
 
 function money(cents?: number) { return cents == null ? "—" : new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 }).format(cents / 100); }
@@ -139,37 +149,40 @@ type LoginScreenProps = {
 };
 
 function LoginScreen({ email, password, busy, message, onEmail, onPassword, onSubmit }: LoginScreenProps) {
-  return <main className={styles.login}>
-    <section className={styles.loginHero}>
-      <video className={styles.loginVideo} autoPlay muted loop playsInline preload="metadata" src="/desktop/main-hero.mp4" />
-      <div className={styles.loginOverlay} />
-      <header className={styles.loginNav}>
-        <Image className={styles.loginLogoImage} src="/tokama-logo.svg" alt="TOKAMA" width={162} height={40} priority />
-        <span>PRIVATE ACCESS</span>
-      </header>
-      <div className={styles.loginCopy}>
-        <p className={styles.loginEyebrow}>TOKAMA CONTENT STUDIO</p>
-        <h1>Zaloguj się<br />do <em>Studio</em>.</h1>
-        <p className={styles.loginLead}>Pakiety, media i opowieści TOKAMY — w jednym prywatnym miejscu.</p>
-      </div>
-    </section>
-    <section className={styles.loginPanel}>
-      <div className={styles.loginIntro}>
-        <p className={styles.loginEyebrow}>SECURE LOGIN</p>
-        <h2>Dostęp<br /><em>administracyjny</em>.</h2>
-        <p>Po zalogowaniu zobaczysz pakiety, bibliotekę mediów i Article Studio.</p>
-      </div>
-      <form className={styles.loginForm} onSubmit={onSubmit}>
+  const friendly = /invalid login credentials/i.test(message) ? "Nieprawidłowy e-mail lub hasło." : message;
+  return <main className={host.lg}>
+    <video className={host.lgVideo} autoPlay muted loop playsInline preload="metadata" src="/desktop/main-hero.mp4" aria-hidden="true" />
+    <div className={host.lgVeil} aria-hidden="true" />
+    <section className={host.lgCard} aria-labelledby="login-heading">
+      <Image className={host.lgLogo} src="/tokama-logo.svg" alt="TOKAMA" width={150} height={37} priority />
+      <span className={host.lgPill}>Panel administracyjny</span>
+      <h1 id="login-heading">Zaloguj się</h1>
+      <p className={host.lgLead}>Pobyty, płatności, pakiety i treści strony — w jednym miejscu.</p>
+      <form className={host.lgForm} onSubmit={onSubmit}>
         <label><span>E-mail</span><input type="email" value={email} onChange={event => onEmail(event.target.value)} placeholder="admin@tokama.pl" autoComplete="email" required /></label>
-        <label><span>Hasło</span><input type="password" value={password} onChange={event => onPassword(event.target.value)} placeholder="Hasło Content Studio" autoComplete="current-password" required /></label>
-        <button disabled={busy}>{busy ? "Logowanie…" : "Zaloguj się"}</button>
-        {message ? <span className={styles.error} role="alert">{message}</span> : null}
+        <label><span>Hasło</span><input type="password" value={password} onChange={event => onPassword(event.target.value)} placeholder="Twoje hasło" autoComplete="current-password" required /></label>
+        <button disabled={busy}>{busy ? <><i className={host.lgSpin} aria-hidden="true" />Logowanie…</> : "Zaloguj się"}</button>
+        {friendly ? <span className={host.lgError} role="alert">{friendly}</span> : null}
       </form>
+      <small className={host.lgFoot}>Dostęp tylko dla administratorów TOKAMY.</small>
     </section>
   </main>;
 }
 
-export function ContentStudio() {
+const visualPreviewData: Record<string, Row[]> = {
+  reservations: Array.from({ length: 18 }, (_, index) => ({
+    created_at: new Date(Date.now() - (index * 2 + index % 3) * 86_400_000).toISOString(),
+    status: index < 2 ? "requested" : index % 7 === 0 ? "cancelled" : "confirmed",
+    payment_status: index > 1 && index % 3 === 0 ? "paid" : "unpaid",
+  })),
+  "calendar-connections": [{ is_active: true }, { is_active: true }, { is_active: true }],
+  packages: [{ id: "demo-package", name: "Świąteczny pobyt", status: "active" }],
+  articles: [{ id: "demo-article", title: "Zimowy weekend w Windykach", status: "draft" }],
+};
+
+export function ContentStudio({ visualPreview = false }: { visualPreview?: boolean }) {
+  const preview = process.env.NODE_ENV === "development" && visualPreview;
+  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   const pathname = usePathname();
   const router = useRouter();
   const tab = pathTabs[pathname] || "dashboard";
@@ -231,33 +244,102 @@ export function ContentStudio() {
 
   // Supabase is initialized in the browser so static generation never requires public env values.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setClient(supabaseBrowser()); }, []);
+  useEffect(() => { if (!preview && configured) setClient(supabaseBrowser()); }, [configured, preview]);
   useEffect(() => { if (!client) return; client.auth.getSession().then(({ data }) => setToken(data.session?.access_token || "")); const { data: sub } = client.auth.onAuthStateChange((_event, session) => setToken(session?.access_token || "")); return () => sub.subscription.unsubscribe(); }, [client]);
   // Data loading follows the external auth session lifecycle.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, [load]);
 
   async function login(event: React.FormEvent) { event.preventDefault(); if (!client) return; setBusy(true); const { error } = await client.auth.signInWithPassword({ email, password }); setMessage(error?.message || ""); setBusy(false); }
-  if (!client) return <main className={styles.loginLoading}><div>TOKAMA<small>CONTENT STUDIO</small></div></main>;
-  if (!token) return <LoginScreen email={email} password={password} busy={busy} message={message} onEmail={setEmail} onPassword={setPassword} onSubmit={login} />;
+  if (!preview && !configured) return (
+    <main className={styles.loginLoading}>
+      <div>TOKAMA<small>Panel wymaga konfiguracji połączenia z bazą.</small></div>
+    </main>
+  );
+  if (!preview && !client) return <main className={styles.loginLoading}><div>TOKAMA<small>CONTENT STUDIO</small></div></main>;
+  if (!preview && !token) return <LoginScreen email={email} password={password} busy={busy} message={message} onEmail={setEmail} onPassword={setPassword} onSubmit={login} />;
 
   const common = { api, data, reload: load, notify: setMessage };
-  const copy = heroCopy[tab];
   const pending = (data.reservations || []).filter(item => item.status === "requested").length;
-  return <main className={styles.shell}>
-    <section className={`${styles.adminHero} ${tab === "dashboard" ? styles.adminHeroHome : styles.adminHeroModule}`}>
-      <video autoPlay muted loop playsInline src="/desktop/main-hero.mp4" />
-      <div className={styles.adminHeroShade} />
-      <header className={styles.adminNav}>
-        <Link href="/admin" aria-label="TOKAMA Content Studio"><Image src="/tokama-logo.svg" alt="TOKAMA" width={154} height={39} priority /></Link>
-        <nav>{(["dashboard","stays","calendars","pricing","discounts","packages","individual-offers","media","website-media","articles","sections"] as Tab[]).map(key => <Link key={key} href={paths[key]} className={tab === key ? styles.active : ""}>{labels[key]}</Link>)}<button onClick={() => client.auth.signOut()}>Logout</button></nav>
-      </header>
-      <div className={styles.adminHeroCopy}><p>{copy.eyebrow}</p><h1>{copy.title}</h1><span>{copy.text}</span></div>
-      <aside className={styles.heroStatus}><p>LIVE STATUS</p><strong>{pending ? `${pending} ${pending === 1 ? "pobyt czeka" : "pobyty czekają"}` : "Wszystko pod kontrolą"}</strong><span>{busy ? "Synchronizacja danych…" : "Content Studio i HOST są zsynchronizowane."}</span><Link href="/admin/pobyty">Otwórz pobyty</Link></aside>
+  const primaryTabs: Tab[] = ["dashboard", "stays", "analytics"];
+  const secondaryTabs: Tab[] = ["packages", "articles", "newsletter"];
+  const extraTabs = adminNavigation.filter(key => !primaryTabs.includes(key) && !secondaryTabs.includes(key));
+
+  function navLink(key: Tab) {
+    return <Link key={key} href={paths[key]} aria-current={tab === key ? "page" : undefined}>
+      {key === "dashboard" ? "Przegląd" : labels[key]}
+    </Link>;
+  }
+
+  return <main className={host.shell}>
+    <header className={host.header}>
+      <div className={host.headerInner}>
+        <nav className={host.leftNav} aria-label="Obsługa obiektu">{primaryTabs.map(navLink)}</nav>
+        <Link className={host.brand} href="/admin" aria-label="TOKAMA, przegląd panelu">
+          <Image src="/tokama-logo.svg" alt="TOKAMA" width={132} height={34} priority />
+        </Link>
+        <nav className={host.rightNav} aria-label="Zarządzanie stroną">
+          {!preview && token ? <HostNotifications token={token} /> : null}
+          {secondaryTabs.map(navLink)}
+          <details key={pathname} className={host.more}>
+            <summary data-active={extraTabs.includes(tab) || undefined}>Więcej</summary>
+            <div className={host.menu}>
+              {extraTabs.map(navLink)}
+              {!preview && <button type="button" onClick={() => client?.auth.signOut()}>Wyloguj się</button>}
+            </div>
+          </details>
+        </nav>
+      </div>
+    </header>
+    <section className={host.heading} data-tab={tab}>
+      <video key={headingFilm(tab)} className={host.headingFilm} src={headingFilm(tab)} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+      <div className={host.headingShade} aria-hidden="true" />
+      <div className={host.headingCopy}>
+        <p className={host.headingDate} suppressHydrationWarning>{new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Warsaw" }).format(new Date())}</p>
+        <p className={host.eyebrow}>TOKAMA · {tab === "dashboard" ? "PRZEGLĄD OBIEKTU" : labels[tab].toUpperCase()}</p>
+        <h1>{tab === "dashboard" ? "Wszystko ma swoje miejsce." : labels[tab]}</h1>
+        {tab === "dashboard" && <p className={host.description}>Spokojny przegląd pobytów, dostępności i treści w jednym miejscu.</p>}
+      </div>
+      <div className={host.headingAside}>
+        {READ_ONLY ? <span className={host.badge}>Dane produkcyjne · tylko podgląd</span> : null}
+        {preview ? <span className={host.badge}>Podgląd · przykładowe dane</span> : (
+          <>
+            <span className={host.badge}>{busy ? "Synchronizacja…" : pending ? `Do akceptacji: ${pending}` : "Content Studio"}</span>
+            {tab === "dashboard" && <Link className={host.primary} href="/admin/pobyty">Otwórz pobyty <span aria-hidden="true">↗</span></Link>}
+          </>
+        )}
+      </div>
     </section>
     {message ? <button className={styles.toast} onClick={() => setMessage("")}>{message} ×</button> : null}
-    <section className={styles.workspace}>
-      {tab === "dashboard" && <Dashboard data={data} issues={loadIssues} setTab={key => router.push(paths[key])} />}{tab === "stays" && <Stays data={data} hostApi={hostApi} reload={load} notify={setMessage} />}{tab === "calendars" && <CalendarCenter data={data} calendarApi={calendarApi} hostApi={hostApi} reload={load} notify={setMessage} issue={loadIssues.calendars} />}{tab === "pricing" && <PricingCenter hostApi={hostApi} notify={setMessage} />}{tab === "discounts" && <DiscountCenter hostApi={hostApi} notify={setMessage} />}{tab === "packages" && <Packages {...common} />}{tab === "individual-offers" && <IndividualOffers {...common} />}{tab === "media" && <Media {...common} />}{tab === "website-media" && <WebsiteMedia {...common} />}{tab === "articles" && <Articles {...common} />}{tab === "sections" && <Sections {...common} />}
+    <section className={host.workspace}>
+      {tab === "emails" ? (
+        <HostEmailTemplates token={token} preview={preview} />
+      ) : tab === "newsletter" ? (
+        <HostNewsletter token={token} preview={preview} />
+      ) : tab === "settings" ? (
+        <><HostMailSettings token={token} preview={preview} /><HostAdmins token={token} preview={preview} /></>
+      ) : tab === "analytics" ? (
+        <HostAnalytics reservations={preview ? visualPreviewData.reservations : data.reservations || []} loading={!preview && !loadIssues.reservations && (busy || !data.reservations)} unavailable={!preview && Boolean(loadIssues.reservations)} />
+      ) : preview && tab === "stays" ? (
+        <HostStays preview data={{}} hostApi={async () => ({})} reload={async () => {}} notify={setMessage} />
+      ) : preview && tab === "articles" ? (
+        <Articles api={api} data={visualPreviewData} reload={load} notify={setMessage} visualPreview />
+      ) : preview ? (
+        tab === "dashboard" ? (
+          <Dashboard visualPreview data={visualPreviewData} issues={{}} setTab={key => router.push(paths[key])} />
+        ) : (
+          <div className={host.empty}>
+            <article>
+              <h2>{labels[tab]}</h2>
+              <p>Ten moduł pokaże dane po zalogowaniu do skonfigurowanego panelu.</p>
+            </article>
+          </div>
+        )
+      ) : (
+        <>
+      {tab === "dashboard" && <Dashboard data={data} issues={loadIssues} setTab={key => router.push(paths[key])} />}{tab === "stays" && <HostStays data={data} hostApi={hostApi} reload={load} notify={setMessage} />}{tab === "calendars" && <CalendarCenter data={data} calendarApi={calendarApi} hostApi={hostApi} reload={load} notify={setMessage} issue={loadIssues.calendars} />}{tab === "pricing" && <PricingCenter hostApi={hostApi} notify={setMessage} />}{tab === "discounts" && <DiscountCenter hostApi={hostApi} notify={setMessage} />}{tab === "packages" && <Packages {...common} />}{tab === "individual-offers" && <IndividualOffers {...common} />}{tab === "media" && <Media {...common} />}{tab === "website-media" && <WebsiteMedia {...common} />}{tab === "articles" && <Articles {...common} />}{tab === "social" && <SocialGenerator data={data} notify={setMessage} />}{tab === "sections" && <Sections {...common} />}
+        </>
+      )}
     </section>
   </main>;
 }
@@ -358,7 +440,7 @@ function PricingCenter({ hostApi, notify }: { hostApi: (path: string, init?: Req
       <div className={styles.pricingForm}>
         <label><span>Nazwa reguły</span><input value={editing.name || ""} onChange={event => setEditing({ ...editing, name: event.target.value })} placeholder="np. Wakacje 2027" /></label>
         <label><span>Cena PLN / domek / noc</span><input type="number" min="0" step="1" value={Number(editing.price_cents || 0) / 100} onChange={event => setEditing({ ...editing, price_cents: Math.round(Number(event.target.value || 0) * 100) })} /></label>
-        <div className={styles.pricingDates}><label><span>Obowiązuje od</span><input type="date" value={editing.valid_from || ""} onChange={event => setEditing({ ...editing, valid_from: event.target.value })} /></label><label><span>Obowiązuje do</span><input type="date" value={editing.valid_to || ""} onChange={event => setEditing({ ...editing, valid_to: event.target.value })} /></label></div>
+        <div className={styles.pricingDates}><label><span>Przyjazd od</span><input type="date" value={editing.valid_from || ""} onChange={event => setEditing({ ...editing, valid_from: event.target.value })} /></label><label><span>Przyjazd do (puste = bez końca)</span><input type="date" value={editing.valid_to || ""} onChange={event => setEditing({ ...editing, valid_to: event.target.value })} /></label></div>
         <fieldset><legend>Dni tygodnia</legend><div className={styles.weekdayPicker}>{weekdayLabels.map((label, index) => { const day = index + 1; const selected = (editing.weekdays || []).includes(day); return <button type="button" key={day} className={selected ? styles.weekdaySelected : ""} onClick={() => setEditing({ ...editing, weekdays: selected ? editing.weekdays.filter((value:number) => value !== day) : [...(editing.weekdays || []), day].sort() })}>{label}</button>; })}</div></fieldset>
         <label><span>Priorytet</span><input type="number" value={editing.priority || 0} onChange={event => setEditing({ ...editing, priority: Number(event.target.value || 0) })} /><small>Wyższy priorytet wygrywa, gdy kilka reguł obejmuje tę samą noc.</small></label>
         <label className={styles.pricingToggle}><input type="checkbox" checked={editing.is_active !== false} onChange={event => setEditing({ ...editing, is_active: event.target.checked })} /><span>Reguła aktywna</span></label>
@@ -368,7 +450,13 @@ function PricingCenter({ hostApi, notify }: { hostApi: (path: string, init?: Req
   </div>;
 }
 
-const emptyDiscount = { code: "", discount_percent: 10, valid_from: new Date().toISOString().slice(0,10), expires_at: "", weekdays: [1,2,3,4,5,6,7], is_active: true };
+const emptyDiscount = { code: "", discount_type: "percent", discount_percent: 10, discount_amount_cents: 10000, valid_from: new Date().toISOString().slice(0,10), expires_at: "", weekdays: [1,2,3,4,5,6,7], is_active: true };
+
+function discountLabel(code: Row) {
+  return code.discount_type === "amount"
+    ? `−${new Intl.NumberFormat("pl-PL").format(Math.round(Number(code.discount_amount_cents || 0) / 100))} zł`
+    : `−${code.discount_percent}%`;
+}
 
 function DiscountCenter({ hostApi, notify }: { hostApi: (path: string, init?: RequestInit) => Promise<any>; notify: (value: string) => void }) {
   const [codes, setCodes] = useState<Row[]>([]);
@@ -400,18 +488,24 @@ function DiscountCenter({ hostApi, notify }: { hostApi: (path: string, init?: Re
     <div className={styles.calendarStats}>
       <article><small>WSZYSTKIE KODY</small><strong>{codes.length}</strong></article>
       <article><small>AKTYWNE</small><strong>{codes.filter(code => code.is_active).length}<span> / {codes.length}</span></strong></article>
-      <article><small>NAJWYŻSZY RABAT</small><strong>{codes.length ? Math.max(...codes.map(code => Number(code.discount_percent || 0))) : 0}<span>%</span></strong></article>
+      <article><small>PROCENTOWE / KWOTOWE</small><strong>{codes.filter(code => code.discount_type !== "amount").length}<span> / {codes.filter(code => code.discount_type === "amount").length}</span></strong></article>
     </div>
     <section className={styles.calendarSection}>
       <header><div><p className={styles.eyebrow}>KODY RABATOWE</p><h2>Promocje i terminy</h2></div><span>Kod jest sprawdzany według daty przyjazdu</span></header>
       <div className={styles.discountList}>{codes.length ? codes.map(code => <button key={code.id} onClick={() => setEditing({ ...code, valid_from: String(code.valid_from || "").slice(0,10), expires_at: String(code.expires_at || "").slice(0,10) })}>
-        <span className={code.is_active ? styles.ruleActive : styles.ruleInactive}>{code.is_active ? "AKTYWNY" : "WYŁĄCZONY"}</span><strong>{code.code}</strong><b>-{code.discount_percent}%</b><small>{String(code.valid_from || "").slice(0,10)} — {code.expires_at ? String(code.expires_at).slice(0,10) : "bez końca"}</small><em>{(code.weekdays || [1,2,3,4,5,6,7]).map((day:number) => weekdayLabels[day - 1]).join(" · ")}</em>
+        <span className={code.is_active ? styles.ruleActive : styles.ruleInactive}>{code.is_active ? "AKTYWNY" : "WYŁĄCZONY"}</span><strong>{code.code}</strong><b>{discountLabel(code)}</b><small>{String(code.valid_from || "").slice(0,10)} — {code.expires_at ? String(code.expires_at).slice(0,10) : "bez końca"}</small><em>{(code.weekdays || [1,2,3,4,5,6,7]).map((day:number) => weekdayLabels[day - 1]).join(" · ")}</em>
       </button>) : <div className={styles.calendarEmpty}>Nie utworzono jeszcze żadnego kodu rabatowego.</div>}</div>
     </section>
-    {editing ? <Modal title={editing.id ? `Kod ${editing.code}` : "Nowy kod rabatowy"} close={() => setEditing(null)} save={() => void save()}><div className={styles.pricingForm}>
+    {editing ? <Modal title={editing.id ? `Kod ${editing.code}` : "Nowy kod rabatowy"} close={() => setEditing(null)} save={() => void save()}><div className={`${styles.pricingForm} ${host.dcForm}`}>
       <label><span>Kod</span><input value={editing.code || ""} disabled={Boolean(editing.id)} onChange={event => setEditing({ ...editing, code: event.target.value.toUpperCase().replace(/\s/g, "") })} placeholder="np. JESIEN10" /></label>
-      <label><span>Wysokość rabatu (%)</span><input type="number" min="1" max="100" value={editing.discount_percent || 1} onChange={event => setEditing({ ...editing, discount_percent: Number(event.target.value || 1) })} /></label>
-      <div className={styles.pricingDates}><label><span>Obowiązuje od</span><input type="date" value={editing.valid_from || ""} onChange={event => setEditing({ ...editing, valid_from: event.target.value })} /></label><label><span>Obowiązuje do</span><input type="date" value={editing.expires_at || ""} onChange={event => setEditing({ ...editing, expires_at: event.target.value })} /></label></div>
+      <div className={host.dcType} role="radiogroup" aria-label="Rodzaj rabatu">
+        {([["percent", "Procentowy", "np. −10% od ceny pobytu"], ["amount", "Kwotowy", "np. −200 zł od ceny pobytu"]] as const).map(([value, label, hint]) => <button type="button" role="radio" aria-checked={(editing.discount_type || "percent") === value} key={value} className={(editing.discount_type || "percent") === value ? host.dcTypeOn : ""} onClick={() => setEditing({ ...editing, discount_type: value, discount_percent: value === "percent" ? (editing.discount_percent || 10) : 0, discount_amount_cents: value === "amount" ? (editing.discount_amount_cents || 10000) : 0 })}><strong>{label}</strong><small>{hint}</small></button>)}
+      </div>
+      {(editing.discount_type || "percent") === "amount"
+        ? <label><span>Kwota rabatu (zł)</span><div className={host.dcValue}><input type="number" min="1" step="1" value={Math.round((editing.discount_amount_cents || 0) / 100) || ""} onChange={event => setEditing({ ...editing, discount_amount_cents: Math.max(0, Math.round(Number(event.target.value || 0) * 100)) })} /><em>zł</em></div></label>
+        : <label><span>Wysokość rabatu</span><div className={host.dcValue}><input type="number" min="1" max="100" value={editing.discount_percent || ""} onChange={event => setEditing({ ...editing, discount_percent: Math.min(100, Number(event.target.value || 0)) })} /><em>%</em></div></label>}
+      <p className={host.dcPreview}>Przykład: pobyt za 2000 zł → gość zapłaci <b>{new Intl.NumberFormat("pl-PL").format(Math.max(0, 2000 - ((editing.discount_type || "percent") === "amount" ? Math.round((editing.discount_amount_cents || 0) / 100) : Math.round(2000 * (editing.discount_percent || 0) / 100))))} zł</b>. Rabat nigdy nie przekroczy ceny pobytu.</p>
+      <div className={styles.pricingDates}><label><span>Przyjazd od</span><input type="date" value={editing.valid_from || ""} onChange={event => setEditing({ ...editing, valid_from: event.target.value })} /></label><label><span>Przyjazd do (puste = bez końca)</span><input type="date" value={editing.expires_at || ""} onChange={event => setEditing({ ...editing, expires_at: event.target.value })} /></label></div>
       <fieldset><legend>Dni przyjazdu</legend><div className={styles.weekdayPicker}>{weekdayLabels.map((label,index) => { const day=index+1; const selected=(editing.weekdays || []).includes(day); return <button type="button" key={day} className={selected ? styles.weekdaySelected : ""} onClick={() => setEditing({ ...editing, weekdays: selected ? editing.weekdays.filter((value:number) => value !== day) : [...(editing.weekdays || []),day].sort() })}>{label}</button>; })}</div></fieldset>
       <label className={styles.pricingToggle}><input type="checkbox" checked={editing.is_active !== false} onChange={event => setEditing({ ...editing, is_active: event.target.checked })} /><span>Kod aktywny</span></label>
       {editing.id ? <button className={styles.danger} onClick={() => void remove(editing.id)}>Usuń kod</button> : null}
@@ -419,9 +513,76 @@ function DiscountCenter({ hostApi, notify }: { hostApi: (path: string, init?: Re
   </div>;
 }
 
-function Dashboard({ data, issues, setTab }: { data: Record<string, Row[]>; issues: Record<string, string>; setTab: (tab: Tab) => void }) {
-  const stats = [["Do akceptacji", data.reservations?.filter(p => p.status === "requested").length || 0], ["Połączone kalendarze", data["calendar-connections"]?.filter(p => p.is_active).length || 0], ["Aktywne pakiety", data.packages?.filter(p => p.status === "active").length || 0], ["Artykuły", data.articles?.length || 0]];
-  return <div className={styles.page}><div className={styles.stats}>{stats.map(([label, value]) => <article key={label}><p>{label}</p><strong>{value}</strong></article>)}</div>{Object.keys(issues).length ? <section className={styles.systemIssues}><p className={styles.eyebrow}>SYSTEM STATUS</p><h2>Moduły wymagające uwagi</h2>{Object.entries(issues).map(([key,value])=><div key={key}><strong>{key}</strong><span>{value}</span></div>)}</section> : <section className={styles.systemHealthy}><span /> Wszystkie moduły odpowiadają prawidłowo.</section>}<div className={styles.split}><section className={styles.card}><p className={styles.eyebrow}>SZYBKIE AKCJE</p><h2>Co dziś tworzymy?</h2><div className={styles.quick}><button onClick={() => setTab("calendars")}>Kalendarze <b>↗</b></button><button onClick={() => setTab("articles")}>Nowy artykuł <b>↗</b></button><button onClick={() => setTab("packages")}>Dodaj pakiet <b>↗</b></button></div></section><section className={styles.card}><p className={styles.eyebrow}>OSTATNIE ZMIANY</p>{[...(data.articles || []), ...(data.packages || [])].sort((a,b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,5).map(row => <div className={styles.activity} key={row.id}><span>{row.title || row.name}</span><small>{row.status}</small></div>)}</section></div></div>;
+function Dashboard({ data, issues, setTab, visualPreview = false }: {
+  data: Record<string, Row[]>;
+  issues: Record<string, string>;
+  setTab: (tab: Tab) => void;
+  visualPreview?: boolean;
+}) {
+  const metrics: { label: string; value: number; tab: Tab }[] = [
+    { label: "Pobyty do akceptacji", value: data.reservations?.filter(item => item.status === "requested").length ?? 0, tab: "stays" },
+    { label: "Połączone kalendarze", value: data["calendar-connections"]?.filter(item => item.is_active).length ?? 0, tab: "calendars" },
+    { label: "Aktywne pakiety", value: data.packages?.filter(item => item.status === "active").length ?? 0, tab: "packages" },
+    { label: "Artykuły", value: data.articles?.length ?? 0, tab: "articles" },
+  ];
+  const recent = [
+    ...(data.articles ?? []).map(item => ({ item, type: "Artykuł", tab: "articles" as const })),
+    ...(data.packages ?? []).map(item => ({ item, type: "Pakiet", tab: "packages" as const })),
+  ].sort((a, b) => String(b.item.updated_at ?? "").localeCompare(String(a.item.updated_at ?? ""))).slice(0, 5);
+  const statusLabels: Record<string, string> = { active: "Aktywny", draft: "Szkic", published: "Opublikowany", archived: "Archiwum" };
+  const actions: { title: string; tab: Tab }[] = [
+    { title: "Przejdź do pobytów", tab: "stays" },
+    { title: "Zobacz analitykę rezerwacji", tab: "analytics" },
+    { title: "Zarządzaj pakietami", tab: "packages" },
+    { title: "Otwórz artykuły", tab: "articles" },
+  ];
+
+  return (
+    <div className={host.dashboard}>
+      <section className={host.dashboardMetrics} aria-label="Najważniejsze dane">
+        {metrics.map(metric => (
+          <button key={metric.tab} onClick={() => setTab(metric.tab)}>
+            <span>{metric.label}</span>
+            <strong>{metric.value}</strong>
+            <span className={host.metricArrow} aria-hidden="true">↗</span>
+          </button>
+        ))}
+      </section>
+      {!visualPreview && Object.keys(issues).length > 0 && (
+        <section className={styles.systemIssues}>
+          <h2>Moduły wymagające uwagi</h2>
+          {Object.entries(issues).map(([key, value]) => <div key={key}><strong>{key}</strong><span>{value}</span></div>)}
+        </section>
+      )}
+      <div className={host.dashboardColumns}>
+        <section aria-labelledby="recent-heading">
+          <h2 id="recent-heading">Ostatnie zmiany</h2>
+          {recent.length ? (
+            <div className={host.dashboardTable}>
+              <table>
+                <thead><tr><th scope="col">Nazwa</th><th scope="col">Typ</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                  {recent.map(({ item, type, tab }) => (
+                    <tr key={tab + ":" + item.id}>
+                      <td><Link href={paths[tab]}>{item.title || item.name || "Bez nazwy"}</Link></td>
+                      <td>{type}</td>
+                      <td>{statusLabels[item.status] || item.status || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : <p className={host.dashboardEmpty}>Tu pojawią się ostatnio edytowane pakiety i artykuły.</p>}
+        </section>
+        <section aria-labelledby="actions-heading">
+          <h2 id="actions-heading">Szybki dostęp</h2>
+          <div className={host.dashboardLinks}>
+            {actions.map(action => <Link key={action.tab} href={paths[action.tab]}>{action.title}<span aria-hidden="true">↗</span></Link>)}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
 }
 
 function CalendarCenter({ data, calendarApi, hostApi, reload, notify, issue }: {
@@ -549,119 +710,6 @@ function CalendarCenter({ data, calendarApi, hostApi, reload, notify, issue }: {
   </div>;
 }
 
-function Stays({ data, hostApi, reload, notify }: { data: Record<string, Row[]>; hostApi: (path: string, init?: RequestInit) => Promise<any>; reload: () => Promise<void>; notify: (value: string) => void }) {
-  const [filter, setFilter] = useState<"requested" | "active" | "all">("requested");
-  const [selected, setSelected] = useState<Row | null>(null);
-  const [refundOpen, setRefundOpen] = useState(false);
-  const [refundPin, setRefundPin] = useState("");
-  const [refunding, setRefunding] = useState(false);
-  const [depositType, setDepositType] = useState<DepositType>("full");
-  const [depositValue, setDepositValue] = useState("");
-  const [emailPreview, setEmailPreview] = useState<{ subject: string; html: string } | null>(null);
-  const [testEmailTo, setTestEmailTo] = useState("");
-  const [emailBusy, setEmailBusy] = useState(false);
-  useEffect(() => { setDepositType("full"); setDepositValue(""); setEmailPreview(null); }, [selected?.id]);
-  useEffect(() => { setEmailPreview(null); }, [depositType, depositValue]);
-  const allReservations=data.reservations||[]; const today=new Date().toISOString().slice(0,10);
-  const requested=allReservations.filter(item=>item.status==="requested");
-  const current=allReservations.filter(item=>!["cancelled","rejected"].includes(item.status)&&item.checkin<=today&&item.checkout>=today);
-  const reservations = allReservations.filter(item => filter === "all" || (filter === "active" ? !["cancelled","rejected"].includes(item.status) : item.status === "requested"));
-  const demandEntries=[...allReservations.filter(item=>item.status!=="rejected").map(item=>({date:item.checkin,type:"stay"})),...(data["date-blocks"]||[]).map(item=>({date:item.start_date,type:"block"}))];
-  const months=Array.from({length:12},(_,offset)=>{const date=new Date();date.setDate(1);date.setMonth(date.getMonth()-11+offset);const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;const entries=demandEntries.filter(item=>String(item.date||"").startsWith(key));return {key,label:new Intl.DateTimeFormat("pl-PL",{month:"short"}).format(date),stays:entries.filter(item=>item.type==="stay").length,blocks:entries.filter(item=>item.type==="block").length};});
-  const maxDemand=Math.max(1,...months.map(month=>month.stays+month.blocks));
-  const weekdayDemand=[1,2,3,4,5,6,0].map(day=>({day:["Nd","Pn","Wt","Śr","Cz","Pt","So"][day],count:demandEntries.filter(item=>new Date(`${item.date}T12:00:00Z`).getUTCDay()===day).length}));
-  const bestWeekday=weekdayDemand.toSorted((a,b)=>b.count-a.count)[0];
-  async function action(path: string, body: Row = {}) {
-    if (!selected) return;
-    try {
-      await hostApi(`reservations/${selected.id}/${path}`, { method: "POST", body: JSON.stringify(body) });
-      setSelected(null); await reload(); notify("Pobyt został zaktualizowany.");
-    } catch (error) { notify((error as Error).message); }
-  }
-  async function refund() {
-    if (!selected) return;
-    setRefunding(true);
-    try {
-      await hostApi(`reservations/${selected.id}/refund`, { method:"POST", body:JSON.stringify({ pin:refundPin }) });
-      setSelected(null); setRefundOpen(false); setRefundPin(""); await reload(); notify("Zwrot został zlecony w Przelewy24, a gość otrzymał e-mail.");
-    } catch (error) { notify(error instanceof Error ? error.message : "Nie udało się zlecić zwrotu."); }
-    finally { setRefunding(false); }
-  }
-  const selectedTotal = Number(selected?.host_final_amount_cents || selected?.total_estimated_cents || 0);
-  let deposit: ReturnType<typeof resolveDeposit> | null = null; let depositError = "";
-  if (selected) { try { deposit = resolveDeposit({ totalCents: selectedTotal, type: depositType, value: depositValue }); } catch (error) { depositError = (error as Error).message; } }
-  const depositLabel = deposit && deposit.type !== "full" ? `zadatek ${money(deposit.onlineCents)}` : "";
-  function paymentBody(extra: Row) {
-    if (depositType === "full") return extra;
-    if (!deposit) return null;
-    return deposit.type === "full" ? extra : { ...extra, amount_cents: deposit.onlineCents, ...(deposit.percent ? { deposit_percent: deposit.percent } : {}) };
-  }
-  function approveBody() {
-    if (depositType === "full") return { payment_mode: "full" };
-    if (!deposit) return null;
-    return deposit.type === "full" ? { payment_mode: "full" } : { payment_mode: "custom", online_amount_cents: deposit.onlineCents, ...(deposit.percent ? { deposit_percent: deposit.percent } : {}) };
-  }
-  async function depositEmail(mode: "preview" | "test") {
-    if (!selected || !deposit || deposit.type === "full") return;
-    setEmailBusy(true);
-    try {
-      const result = await hostApi(`reservations/${selected.id}/deposit-email`, { method: "POST", body: JSON.stringify({ mode, to: testEmailTo, amount_cents: deposit.onlineCents, ...(deposit.percent ? { deposit_percent: deposit.percent } : {}) }) });
-      if (mode === "preview") setEmailPreview({ subject: result.subject, html: result.html });
-      else notify(`Testowy mail wysłany na ${result.sentTo}.`);
-    } catch (error) { notify((error as Error).message); }
-    finally { setEmailBusy(false); }
-  }
-  function sendWith(path: string, body: Row | null) { if (!body) { notify(depositError || "Sprawdź kwotę zadatku."); return; } void action(path, body); }
-  const depositPanel = <div className={styles.depositPanel}>
-    <div className={styles.depositHead}><p className={styles.eyebrow}>PŁATNOŚC ONLINE</p><div className={styles.depositModes}>{([["full","Całość"],["amount","Zadatek kwotowy"],["percent","Zadatek procentowy"]] as const).map(([value,label]) => <button type="button" key={value} className={depositType === value ? styles.active : ""} onClick={() => { setDepositType(value); setDepositValue(value === "percent" ? "30" : ""); }}>{label}</button>)}</div></div>
-    {depositType !== "full" ? <label className={styles.depositInput}><span>{depositType === "percent" ? "Procent wartości pobytu" : "Kwota zadatku"}</span><div><input autoFocus inputMode="decimal" value={depositValue} onChange={event => setDepositValue(event.target.value.replace(/[^\d.,]/g, ""))} placeholder={depositType === "percent" ? "30" : "500"} /><b>{depositType === "percent" ? "%" : "zł"}</b></div></label> : null}
-    {depositType === "percent" ? <div className={styles.depositPresets}>{[20,30,50].map(value => <button type="button" key={value} onClick={() => setDepositValue(String(value))}>{value}%</button>)}</div> : null}
-    <div className={styles.depositSummary}><span><small>Wartość pobytu</small><strong>{money(selectedTotal)}</strong></span><span><small>{depositType === "full" ? "Do zapłaty teraz" : "Zadatek teraz"}</small><strong>{deposit ? money(deposit.onlineCents) : "—"}</strong></span><span><small>Pozostało na miejscu</small><strong>{deposit ? money(deposit.remainingCents) : "—"}</strong></span></div>
-    {depositError && depositType !== "full" && depositValue ? <p className={styles.depositError}>{depositError}</p> : null}
-    {deposit && deposit.type !== "full" ? <>
-      <p className={styles.depositNote}>Gość dostanie e-mail z kwotą zadatku, linkiem do płatności i kwotą do zapłaty na miejscu.</p>
-      <div className={styles.depositEmailTools}>
-        <button type="button" disabled={emailBusy} onClick={() => emailPreview ? setEmailPreview(null) : void depositEmail("preview")}>{emailPreview ? "Ukryj podgląd maila" : "Podgląd maila"}</button>
-        <input type="email" value={testEmailTo} onChange={event => setTestEmailTo(event.target.value)} placeholder="adres do testu, np. ty@tokama.pl" />
-        <button type="button" disabled={emailBusy || !testEmailTo.includes("@")} onClick={() => void depositEmail("test")}>{emailBusy ? "Chwila…" : "Wyślij test"}</button>
-      </div>
-      {emailPreview ? <div className={styles.depositEmailPreview}><small>Temat: {emailPreview.subject}</small><iframe title="Podgląd maila z zadatkiem" srcDoc={emailPreview.html} sandbox="" /></div> : null}
-    </> : null}
-  </div>;
-  const statusLabel: Record<string,string> = { requested:"Do akceptacji",approved:"Zaakceptowany",payment_sent:"Wysłano płatność",paid:"Opłacony",confirmed:"Potwierdzony",cancelled:"Anulowany",rejected:"Odrzucony" };
-  const paymentLabel=(item:Row)=>({paid:"Zapłacono",sent:"Oczekiwanie na wpłatę",pending:"Brak wpłaty",failed:"Błąd płatności",cancelled:"Brak wpłaty",refund_pending:"Zwrot w toku",refunded:"Zwrócono"}[String(item.latest_payment?.status||item.payment_status||"pending")]||"Nieznany status");
-  const reservationIdentity=(item:Row)=><span><small>{item.public_code}</small><strong>{item.guest_name}</strong>{item.individual_offer_id?<em className={styles.individualOfferBadge}>OFERTA INDYWIDUALNA · {item.individual_offer?.offer_number||"TOKAMA"}</em>:null}</span>;
-  const compactList=(items:Row[])=><div className={styles.stayList}>{items.slice(0,6).map(item=><button className={`${styles.stayRow} ${item.individual_offer_id?styles.individualOfferStay:""}`} key={item.id} onClick={()=>setSelected(item)}>{reservationIdentity(item)}<span><small>Termin</small><strong>{item.checkin} → {item.checkout}</strong></span><span><small>Płatność</small><strong>{paymentLabel(item)}</strong></span><span className={styles.stayStatus}>{statusLabel[item.status]||item.status}</span><b>→</b></button>)}</div>;
-  return <div className={styles.page}>
-    <section className={styles.stayCommand}><div><p className={styles.eyebrow}>TOKAMA · LIVE STAYS</p><h2>Dzisiejsze pobyty.</h2><p>Najważniejsze działania i bieżące rezerwacje w jednym miejscu.</p></div><div><article><small>TERAZ W TOKAMA</small><strong>{current.length}</strong></article><article><small>DO AKCEPTACJI</small><strong>{requested.length}</strong></article><article><small>NAJBARDZIEJ POŻĄDANY DZIEŃ</small><strong>{bestWeekday?.day||"—"}</strong></article></div></section>
-    <section className={styles.stayPriority}><header><div><p className={styles.eyebrow}>01 · WYMAGA UWAGI</p><h2>Do akceptacji</h2></div><span>{requested.length?`${requested.length} ${requested.length===1?"prośba czeka":"próśb czeka"}`:"Wszystko obsłużone"}</span></header>{requested.length?compactList(requested):<div className={styles.calendarEmpty}>Brak pobytów oczekujących na decyzję.</div>}</section>
-    <section className={styles.stayPriority}><header><div><p className={styles.eyebrow}>02 · AKTUALNIE</p><h2>Pobyty w toku</h2></div><span>Goście przebywający dziś w TOKAMA</span></header>{current.length?compactList(current):<div className={styles.calendarEmpty}>Dziś nie trwa żaden pobyt.</div>}</section>
-    <section className={styles.demandSection}><header><div><p className={styles.eyebrow}>03 · ANALITYKA POPYTU</p><h2>Popyt w czasie</h2></div><span>Rezerwacje i ręczne blokady terminów · ostatnie 12 miesięcy</span></header><div className={styles.demandChart}>{months.map(month=><div key={month.key}><div className={styles.demandBars} title={`${month.stays} pobytów · ${month.blocks} blokad`}><i style={{height:`${month.stays/maxDemand*100}%`}}/><b style={{height:`${month.blocks/maxDemand*100}%`}}/></div><span>{month.label}</span></div>)}</div><div className={styles.chartLegend}><span><i/>Pobyty</span><span><b/>Blokady</span></div><div className={styles.weekdayDemand}>{weekdayDemand.map(item=><article key={item.day}><span>{item.day}</span><div><i style={{width:`${item.count/Math.max(1,...weekdayDemand.map(day=>day.count))*100}%`}}/></div><strong>{item.count}</strong></article>)}</div></section>
-    <div className={styles.toolbar}><p>Pełne archiwum pobytów i statusów.</p><div className={styles.filterPills}>{(["requested","active","all"] as const).map(value => <button key={value} className={filter === value ? styles.active : ""} onClick={() => setFilter(value)}>{value === "requested" ? "Do akceptacji" : value === "active" ? "Aktywne" : "Wszystkie"}</button>)}</div></div>
-    <div className={styles.stayList}>{reservations.map(item => <button className={`${styles.stayRow} ${item.individual_offer_id?styles.individualOfferStay:""}`} key={item.id} onClick={() => setSelected(item)}>
-      {reservationIdentity(item)}
-      <span><small>Termin</small><strong>{item.checkin} → {item.checkout}</strong></span>
-      <span><small>Wartość</small><strong>{money(item.host_final_amount_cents || item.total_estimated_cents)}</strong></span>
-      <span className={styles.stayStatus}>{statusLabel[item.status] || item.status}</span><b>→</b>
-    </button>)}</div>
-    {!reservations.length ? <div className={styles.emptyState}><p className={styles.eyebrow}>BRAK POBYTÓW</p><h2>W tej kolejce jest spokojnie.</h2></div> : null}
-    {selected ? <Modal centered title={`${selected.public_code} · ${selected.guest_name}`} close={() => setSelected(null)}><div className={styles.stayDetail}>
-      {selected.individual_offer_id?<div className={styles.individualOfferNotice}><span>OFERTA INDYWIDUALNA</span><strong>{selected.individual_offer?.offer_number||"Oferta TOKAMA"} · {selected.individual_offer?.title||"Pobyt przygotowany indywidualnie"}</strong><p>Wybrany wariant: {(selected.individual_offer?.variants||[]).find((variant:Row)=>variant.id===selected.individual_offer_variant_id)?.label||selected.individual_offer_variant_id||"—"}</p></div>:null}
-      <div className={styles.stayFacts}><span><small>Status rezerwacji</small><strong>{statusLabel[selected.status] || selected.status}</strong></span><span><small>Status płatności</small><strong>{paymentLabel(selected)}</strong></span><span><small>Termin</small><strong>{selected.checkin} — {selected.checkout}</strong></span><span><small>Goście</small><strong>{selected.adults} dor. · {selected.children || 0} dzieci</strong></span><span><small>Domki</small><strong>{selected.houses?.map((entry:Row) => entry.house?.code).filter(Boolean).join(", ") || selected.houses_count}</strong></span><span><small>Telefon</small><strong>{selected.guest_phone}</strong></span><span><small>E-mail</small><strong>{selected.guest_email}</strong></span><span><small>Pakiet</small><strong>{selected.package_name_at_booking || "Bez pakietu"}</strong></span><span><small>Razem</small><strong>{money(selected.host_final_amount_cents || selected.total_estimated_cents)}</strong></span></div>
-      {selected.guest_message ? <div className={styles.guestMessage}><p className={styles.eyebrow}>WIADOMOŚĆ GOŚCIA</p><p>{selected.guest_message}</p></div> : null}
-      {["requested","approved","payment_sent"].includes(selected.status) ? depositPanel : null}
-      <div className={styles.stayActions}>
-        {selected.status === "requested" ? <><button className={styles.primary} disabled={depositType !== "full" && !deposit} onClick={() => sendWith("approve", approveBody())}>{depositLabel ? `Akceptuj i wyślij ${depositLabel} e-mailem` : "Akceptuj i wyślij P24 e-mailem"}</button><button onClick={() => void action("reject", { reason: "other" })}>Odrzuć</button></> : null}
-        {["approved","payment_sent"].includes(selected.status) ? <><button className={styles.primary} disabled={depositType !== "full" && !deposit} onClick={() => sendWith("create-payment-link", paymentBody({ provider: "p24", channel:"email" }))}>{depositLabel ? `Wyślij ${depositLabel} (P24) e-mailem` : "Wyślij P24 e-mailem"}</button><button disabled={depositType !== "full" && !deposit} onClick={() => sendWith("create-payment-link", paymentBody({ provider: "p24", channel:"sms" }))}>Wyślij P24 SMS-em</button><button disabled={depositType !== "full" && !deposit} onClick={() => sendWith("create-payment-link", paymentBody({ provider: "bank_transfer", channel:"email" }))}>Wyślij przelew e-mailem</button><button disabled={depositType !== "full" && !deposit} onClick={() => sendWith("create-payment-link", paymentBody({ provider: "bank_transfer", channel:"sms" }))}>Wyślij przelew SMS-em</button></> : null}
-        {!["paid","cancelled","rejected"].includes(selected.status) ? <button onClick={() => void action("mark-paid")}>Oznacz jako opłacony</button> : null}
-        {!["cancelled","rejected"].includes(selected.status) ? <button className={styles.danger} onClick={() => void action("cancel")}>Anuluj pobyt</button> : null}
-        {selected.payment_status === "paid" && selected.payment_method === "p24" ? <button className={styles.refundButton} onClick={()=>setRefundOpen(true)}>Zwróć pieniądze za pobyt</button> : null}
-      </div>
-      {refundOpen ? <div className={styles.refundConfirm}><p className={styles.eyebrow}>ZWROT PRZEZ PRZELEWY24</p><h3>Zwrócić pełną kwotę i anulować pobyt?</h3><p>Zwrot trafi na tę samą metodę płatności. Tej operacji nie można cofnąć.</p><label><span>PIN zwrotów</span><input autoFocus type="password" inputMode="numeric" maxLength={4} value={refundPin} onChange={event=>setRefundPin(event.target.value.replace(/\D/g,"").slice(0,4))} placeholder="••••" /></label><div><button onClick={()=>{setRefundOpen(false);setRefundPin("");}}>Wróć</button><button className={styles.danger} disabled={refunding || refundPin.length!==4} onClick={()=>void refund()}>{refunding?"Zlecam zwrot…":"Potwierdzam zwrot"}</button></div></div> : null}
-    </div></Modal> : null}
-  </div>;
-}
-
 type ModuleProps = { api: (path: string, init?: RequestInit) => Promise<any>; data: Record<string, Row[]>; reload: () => Promise<void>; notify: (v: string) => void };
 function Packages({ api, data, reload, notify }: ModuleProps) {
   const empty = { name:"", slug:"", eyebrow:"", headline:"", short_description:"", description:"", booking_note:"", status:"draft", regular_price_cents:0, package_price_cents:0, valid_from:"", valid_to:"", weekdays:[1,2,3,4,5,6,7], min_nights:2, max_guests:6, inclusions:[], cta_label:"Zarezerwuj pobyt", cta_href:"/rezerwacja", featured:false, sort_order:0, hero_media_id:null, gallery_media_ids:[] };
@@ -680,24 +728,95 @@ function Packages({ api, data, reload, notify }: ModuleProps) {
     finally { setUploadProgress(null); if (packageFileRef.current) packageFileRef.current.value = ""; }
   }
   function toggleGallery(id:string) { if (!editing) return; const ids = editing.gallery_media_ids || []; setEditing({ ...editing, gallery_media_ids: ids.includes(id) ? ids.filter((value:string) => value !== id) : [...ids,id] }); }
-  return <div className={styles.page}>
-    <div className={styles.toolbar}><p>Zarządzaj ofertami, warunkami pobytu, mediami i ekspozycją na stronie.</p><button className={styles.primary} onClick={() => setEditing(empty)}>+ Nowy pakiet</button></div>
-    <div className={styles.table}>{(data.packages || []).map(item => <button key={item.id} className={styles.row} onClick={() => setEditing(item)}><span><b>{item.name}</b><small>/{item.slug || slugify(item.name)}</small></span><span>{money(item.package_price_cents)}</span><span className={styles.status}>{item.status}</span><span>{item.featured ? "Featured" : "—"}</span><b>→</b></button>)}</div>
-    {editing ? <Modal title={editing.id ? "Edytuj pakiet" : "Nowy pakiet"} close={() => setEditing(null)} save={save}><div className={styles.formGrid}>
-      <Field label="Nazwa"><input value={editing.name} onChange={e => setEditing({...editing,name:e.target.value,slug:editing.slug || slugify(e.target.value)})}/></Field><Field label="Slug strony"><input value={editing.slug || ""} onChange={e=>setEditing({...editing,slug:slugify(e.target.value)})}/></Field>
-      <Field label="Status"><select value={editing.status} onChange={e=>setEditing({...editing,status:e.target.value})}>{["draft","active","hidden","expired"].map(v=><option key={v}>{v}</option>)}</select></Field><Field label="Eyebrow"><input value={editing.eyebrow} onChange={e=>setEditing({...editing,eyebrow:e.target.value})}/></Field>
-      <Field label="Headline" wide><input value={editing.headline} onChange={e=>setEditing({...editing,headline:e.target.value})}/></Field>
-      <Field label="Cena regularna (PLN)"><input type="number" value={(editing.regular_price_cents || 0)/100} onChange={e=>setEditing({...editing,regular_price_cents:+e.target.value*100})}/></Field><Field label="Cena pakietowa (PLN)"><input type="number" value={(editing.package_price_cents || 0)/100} onChange={e=>setEditing({...editing,package_price_cents:+e.target.value*100})}/></Field>
-      <Field label="Od"><input type="date" value={editing.valid_from || ""} onChange={e=>setEditing({...editing,valid_from:e.target.value||null})}/></Field><Field label="Do"><input type="date" value={editing.valid_to || ""} onChange={e=>setEditing({...editing,valid_to:e.target.value||null})}/></Field>
-      <fieldset className={styles.packageWeekdays}><legend>Aktywne dni przyjazdu</legend><p>Klient będzie mógł rozpocząć pobyt z tym pakietem tylko w zaznaczone dni.</p><div className={styles.weekdayPicker}>{weekdayLabels.map((label,index) => { const day=index+1; const selected=(editing.weekdays || []).includes(day); return <button type="button" key={day} className={selected ? styles.weekdaySelected : ""} onClick={() => setEditing({ ...editing, weekdays: selected ? editing.weekdays.filter((value:number) => value !== day) : [...(editing.weekdays || []),day].sort() })}>{label}</button>; })}</div></fieldset>
-      <Field label="Min. nocy"><input type="number" min="1" value={editing.min_nights} onChange={e=>setEditing({...editing,min_nights:+e.target.value})}/></Field><Field label="Maks. gości"><input type="number" min="1" value={editing.max_guests || ""} onChange={e=>setEditing({...editing,max_guests:+e.target.value})}/></Field>
-      <Field label="Krótki opis" wide><textarea value={editing.short_description} onChange={e=>setEditing({...editing,short_description:e.target.value})}/></Field><Field label="Pełny opis" wide><textarea rows={5} value={editing.description} onChange={e=>setEditing({...editing,description:e.target.value})}/></Field>
-      <Field label="Warunki i ważne informacje" wide><textarea rows={4} value={editing.booking_note || ""} onChange={e=>setEditing({...editing,booking_note:e.target.value})}/></Field><Field label="Zalety i elementy pakietu (każda pozycja w nowej linii)" wide><textarea rows={6} value={(editing.inclusions||[]).join("\n")} onChange={e=>setEditing({...editing,inclusions:e.target.value.split("\n").map((value:string)=>value.trim()).filter(Boolean)})}/></Field>
-      <Field label="CTA"><input value={editing.cta_label} onChange={e=>setEditing({...editing,cta_label:e.target.value})}/></Field><Field label="Kolejność"><input type="number" value={editing.sort_order} onChange={e=>setEditing({...editing,sort_order:+e.target.value})}/></Field>
-      <Field label="Ekspozycja"><label className={styles.check}><input type="checkbox" checked={editing.featured} onChange={e=>setEditing({...editing,featured:e.target.checked})}/> Featured package</label></Field>
-      <div className={styles.packageMediaField}><div className={styles.mediaFieldHeader}><span>Zdjęcie lub nagranie główne</span><input ref={packageFileRef} hidden type="file" accept={MEDIA_ACCEPT} onChange={e=>void uploadPackageMedia(e.target.files?.[0])}/><button type="button" disabled={uploadProgress !== null} onClick={()=>packageFileRef.current?.click()}>{uploadProgress === null ? "+ Dodaj nowe media" : `Wysyłanie ${uploadProgress}%`}</button></div>{uploadProgress !== null ? <UploadProgress percent={uploadProgress} label="Dodawanie do pakietu" /> : null}<div className={styles.packageMediaPicker}>{(data.media||[]).map(asset=><button type="button" key={asset.id} className={editing.hero_media_id===asset.id?styles.chosen:""} onClick={()=>setEditing({...editing,hero_media_id:asset.id})}>{asset.kind==="video"?<video src={asset.public_url}/>:<img src={asset.public_url} alt={asset.alt_text}/>}<span>{editing.hero_media_id===asset.id?"GŁÓWNE":"WYBIERZ"}</span></button>)}</div></div>
-      <div className={styles.packageMediaField}><div className={styles.mediaFieldHeader}><span>Galeria pakietu</span><small>{(editing.gallery_media_ids||[]).length} wybranych</small></div><div className={styles.packageMediaPicker}>{(data.media||[]).map(asset=><button type="button" key={asset.id} className={(editing.gallery_media_ids||[]).includes(asset.id)?styles.chosen:""} onClick={()=>toggleGallery(asset.id)}>{asset.kind==="video"?<video src={asset.public_url}/>:<img src={asset.public_url} alt={asset.alt_text}/>}<span>{(editing.gallery_media_ids||[]).includes(asset.id)?"DODANE":"DODAJ"}</span></button>)}</div></div>
-      {editing.id && editing.slug ? <Link className={styles.publicPackageLink} href={`/pakiety/${editing.slug}`} target="_blank">Otwórz stronę pakietu ↗</Link> : null}
+  // Redesign 2026-11: gallery of package cards + editor grouped into clear, Polish sections (same data, same save).
+  const packages = data.packages || [];
+  const mediaUrl = (id?: string) => (data.media || []).find((asset) => asset.id === id);
+  const statusText: Record<string, string> = { active: "Aktywny", draft: "Szkic", hidden: "Ukryty", expired: "Wygasły" };
+  const [packageFilter, setPackageFilter] = useState<"all" | "active" | "draft" | "expired">("all");
+  const shownPackages = packages.filter((item) => packageFilter === "all" || item.status === packageFilter || (packageFilter === "draft" && item.status === "hidden"));
+  const set = (patch: Row) => setEditing((current) => current ? { ...current, ...patch } : current);
+  return <div className={host.pk}>
+    <section className={host.pkStats}>
+      <article><span>Wszystkie pakiety</span><strong>{packages.length}</strong></article>
+      <article><span>Aktywne na stronie</span><strong>{packages.filter((item) => item.status === "active").length}</strong></article>
+      <article><span>Wyróżnione</span><strong>{packages.filter((item) => item.featured).length}</strong></article>
+    </section>
+    <section className={host.pkSection}>
+      <header>
+        <div><h2>Pakiety</h2><p>Oferty pobytów widoczne na stronie. Kliknij kartę, aby edytować.</p></div>
+        <div className={host.pkTools}>
+          <div className={host.segmented}>{(["all","active","draft","expired"] as const).map((value) => <button key={value} type="button" aria-pressed={packageFilter === value} onClick={() => setPackageFilter(value)}>{value === "all" ? "Wszystkie" : value === "active" ? "Aktywne" : value === "draft" ? "Szkice" : "Wygasłe"}</button>)}</div>
+          <button type="button" className={host.pkNew} onClick={() => setEditing(empty)}>+ Nowy pakiet</button>
+        </div>
+      </header>
+      <div className={host.pkGrid}>
+        {shownPackages.map((item, index) => { const cover = mediaUrl(item.hero_media_id); return (
+          <button key={item.id} type="button" className={host.pkCard} style={{ animationDelay: `${index * 50}ms` }} onClick={() => setEditing(item)}>
+            <span className={host.pkCover}>
+              {cover ? (cover.kind === "video" ? <video src={cover.public_url} muted playsInline preload="metadata" /> : <img src={cover.public_url} alt="" />) : <i>Brak zdjęcia</i>}
+              <span className={host.pkBadges}><em data-status={item.status}>{statusText[item.status] || item.status}</em>{item.featured ? <em data-featured>★ Wyróżniony</em> : null}</span>
+            </span>
+            <span className={host.pkBody}>
+              <strong>{item.name || "Bez nazwy"}</strong>
+              <small>tokama.pl/pakiety/{item.slug || slugify(item.name || "")}</small>
+              <span className={host.pkMeta}>
+                <span><small>Cena</small><b>{money(item.package_price_cents)}</b></span>
+                <span><small>Min. nocy</small><b>{item.min_nights || "—"}</b></span>
+                <span><small>Ważny do</small><b>{item.valid_to ? new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${item.valid_to}T12:00:00`)) : "bez limitu"}</b></span>
+              </span>
+            </span>
+          </button>
+        ); })}
+        {!shownPackages.length ? <div className={host.pkEmpty}>Brak pakietów w tym widoku.</div> : null}
+      </div>
+    </section>
+
+    {editing ? <Modal title={editing.id ? `Edytuj pakiet · ${editing.name || ""}` : "Nowy pakiet"} close={() => setEditing(null)} save={save}><div className={host.pkForm}>
+      <section className={host.pkGroup}>
+        <header><span>1</span><div><h3>Podstawy</h3><p>Nazwa, adres strony i czy pakiet jest widoczny.</p></div></header>
+        <div className={`${styles.formGrid} ${host.pkFields}`}>
+          <Field label="Nazwa pakietu"><input value={editing.name} onChange={e => set({ name: e.target.value, slug: editing.slug || slugify(e.target.value) })}/></Field>
+          <Field label="Adres strony (tokama.pl/pakiety/…)"><input value={editing.slug || ""} onChange={e => set({ slug: slugify(e.target.value) })}/></Field>
+          <Field label="Status"><select value={editing.status} onChange={e => set({ status: e.target.value })}>{["draft","active","hidden","expired"].map(v => <option key={v} value={v}>{statusText[v]}</option>)}</select></Field>
+          <Field label="Wyróżnienie"><label className={host.pkCheck}><input type="checkbox" checked={Boolean(editing.featured)} onChange={e => set({ featured: e.target.checked })}/> Pokaż jako wyróżniony na stronie głównej</label></Field>
+        </div>
+      </section>
+      <section className={host.pkGroup}>
+        <header><span>2</span><div><h3>Cena i termin</h3><p>Kiedy można zarezerwować pakiet i ile kosztuje.</p></div></header>
+        <div className={`${styles.formGrid} ${host.pkFields}`}>
+          <Field label="Cena regularna (zł)"><input type="number" value={(editing.regular_price_cents || 0)/100} onChange={e => set({ regular_price_cents: +e.target.value*100 })}/></Field>
+          <Field label="Cena pakietu (zł)"><input type="number" value={(editing.package_price_cents || 0)/100} onChange={e => set({ package_price_cents: +e.target.value*100 })}/></Field>
+          <Field label="Ważny od"><input type="date" value={editing.valid_from || ""} onChange={e => set({ valid_from: e.target.value || null })}/></Field>
+          <Field label="Ważny do"><input type="date" value={editing.valid_to || ""} onChange={e => set({ valid_to: e.target.value || null })}/></Field>
+          <Field label="Minimalna liczba nocy"><input type="number" min="1" value={editing.min_nights} onChange={e => set({ min_nights: +e.target.value })}/></Field>
+          <Field label="Maksymalna liczba gości"><input type="number" min="1" value={editing.max_guests || ""} onChange={e => set({ max_guests: +e.target.value })}/></Field>
+          <div className={host.pkWide}><fieldset className={styles.packageWeekdays}><legend>Aktywne dni przyjazdu</legend><p>Klient będzie mógł rozpocząć pobyt z tym pakietem tylko w zaznaczone dni.</p><div className={styles.weekdayPicker}>{weekdayLabels.map((label,index) => { const day=index+1; const selected=(editing.weekdays || []).includes(day); return <button type="button" key={day} className={selected ? styles.weekdaySelected : ""} onClick={() => setEditing({ ...editing, weekdays: selected ? editing.weekdays.filter((value:number) => value !== day) : [...(editing.weekdays || []),day].sort() })}>{label}</button>; })}</div></fieldset></div>
+        </div>
+      </section>
+      <section className={host.pkGroup}>
+        <header><span>3</span><div><h3>Treść na stronie</h3><p>To, co gość przeczyta na stronie pakietu.</p></div></header>
+        <div className={`${styles.formGrid} ${host.pkFields}`}>
+          <Field label="Mała etykieta nad tytułem"><input value={editing.eyebrow} placeholder="np. Jesień po swojemu" onChange={e => set({ eyebrow: e.target.value })}/></Field>
+          <Field label="Tytuł na stronie pakietu"><input value={editing.headline} onChange={e => set({ headline: e.target.value })}/></Field>
+          <Field label="Krótki opis (karta pakietu)" wide><textarea value={editing.short_description} onChange={e => set({ short_description: e.target.value })}/></Field>
+          <Field label="Pełny opis" wide><textarea rows={5} value={editing.description} onChange={e => set({ description: e.target.value })}/></Field>
+          <Field label="Co zawiera pakiet (każda pozycja w nowej linii)" wide><textarea rows={6} value={(editing.inclusions||[]).join("\n")} onChange={e => set({ inclusions: e.target.value.split("\n").map((value:string) => value.trim()).filter(Boolean) })}/></Field>
+          <Field label="Warunki i ważne informacje" wide><textarea rows={4} value={editing.booking_note || ""} onChange={e => set({ booking_note: e.target.value })}/></Field>
+        </div>
+      </section>
+      <section className={host.pkGroup}>
+        <header><span>4</span><div><h3>Zdjęcia i film</h3><p>Główne zdjęcie (lub film) i galeria na stronie pakietu.</p></div></header>
+        <div className={styles.packageMediaField}><div className={styles.mediaFieldHeader}><span>Zdjęcie lub nagranie główne</span><input ref={packageFileRef} hidden type="file" accept={MEDIA_ACCEPT} onChange={e=>void uploadPackageMedia(e.target.files?.[0])}/><button type="button" disabled={uploadProgress !== null} onClick={()=>packageFileRef.current?.click()}>{uploadProgress === null ? "+ Wgraj zdjęcie lub film" : `Wysyłanie ${uploadProgress}%`}</button></div>{uploadProgress !== null ? <UploadProgress percent={uploadProgress} label="Dodawanie do pakietu" /> : null}<div className={styles.packageMediaPicker}>{(data.media||[]).map(asset=><button type="button" key={asset.id} className={editing.hero_media_id===asset.id?styles.chosen:""} onClick={()=>setEditing({...editing,hero_media_id:asset.id})}>{asset.kind==="video"?<video src={asset.public_url}/>:<img src={asset.public_url} alt={asset.alt_text}/>}<span>{editing.hero_media_id===asset.id?"Główne":"Wybierz"}</span></button>)}</div></div>
+        <div className={styles.packageMediaField}><div className={styles.mediaFieldHeader}><span>Galeria pakietu</span><small>{(editing.gallery_media_ids||[]).length} wybranych</small></div><div className={styles.packageMediaPicker}>{(data.media||[]).map(asset=><button type="button" key={asset.id} className={(editing.gallery_media_ids||[]).includes(asset.id)?styles.chosen:""} onClick={()=>toggleGallery(asset.id)}>{asset.kind==="video"?<video src={asset.public_url}/>:<img src={asset.public_url} alt={asset.alt_text}/>}<span>{(editing.gallery_media_ids||[]).includes(asset.id)?"Dodane":"Dodaj"}</span></button>)}</div></div>
+      </section>
+      <section className={host.pkGroup}>
+        <header><span>5</span><div><h3>Przycisk i kolejność</h3><p>Tekst przycisku rezerwacji i pozycja na liście pakietów.</p></div></header>
+        <div className={`${styles.formGrid} ${host.pkFields}`}>
+          <Field label="Tekst przycisku"><input value={editing.cta_label} onChange={e => set({ cta_label: e.target.value })}/></Field>
+          <Field label="Kolejność na liście (mniejsza = wyżej)"><input type="number" value={editing.sort_order} onChange={e => set({ sort_order: +e.target.value })}/></Field>
+        </div>
+        {editing.id && editing.slug ? <Link className={host.pkPublicLink} href={`/pakiety/${editing.slug}`} target="_blank">Otwórz stronę pakietu ↗</Link> : null}
+      </section>
     </div></Modal> : null}
   </div>;
 }
@@ -734,7 +853,7 @@ function IndividualOffers({ api, data, reload, notify }: ModuleProps) {
   }
   return <div className={styles.page}>
     <div className={styles.toolbar}><p>Zapisuj szkice, dopracowuj warunki, sprawdzaj podgląd i wysyłaj gotową ofertę bezpośrednio do klienta.</p><button className={styles.primary} onClick={()=>setEditing(emptyOffer())}>+ Nowa oferta</button></div>
-    <div className={styles.table}>{(data["individual-offers"]||[]).map(offer=><button key={offer.id} className={styles.row} onClick={()=>setEditing(offer)}><span><b>{offer.client_name}</b><small>{offer.offer_number}</small></span><span>{offer.title}</span><span className={styles.status}>{offer.status}</span><span>{money(offer.total_cents)}</span><b>→</b></button>)}</div>
+    <div className={styles.table}>{(data["individual-offers"]||[]).map(offer=><button key={offer.id} className={styles.row} onClick={()=>setEditing(offer)}><span><b>{offer.client_name}</b><small>{offer.offer_number}</small></span><span>{offer.title}</span><span className={styles.status} data-status={offer.status}>{({ draft: "Szkic", sent: "Wysłana", accepted: "Zaakceptowana", expired: "Wygasła", cancelled: "Anulowana", rejected: "Odrzucona" } as Record<string, string>)[offer.status] || offer.status}</span><span>{money(offer.total_cents)}</span><b>→</b></button>)}</div>
     {editing ? <Modal title={editing.offer_number ? `Oferta ${editing.offer_number}` : "Nowa oferta indywidualna"} close={()=>{setEditing(null);setPreview(false);}} save={()=>void save()}><div className={styles.formGrid}>
       <Field label="Klient"><input value={editing.client_name||""} onChange={e=>setEditing({...editing,client_name:e.target.value})}/></Field><Field label="E-mail klienta"><input type="email" value={editing.client_email||""} onChange={e=>setEditing({...editing,client_email:e.target.value})}/></Field><Field label="Numer telefonu"><input type="tel" inputMode="tel" placeholder="+48 000 000 000" value={editing.client_phone||""} onChange={e=>setEditing({...editing,client_phone:e.target.value})}/></Field>
       <Field label="Tytuł oferty" wide><input value={editing.title||""} onChange={e=>setEditing({...editing,title:e.target.value})}/></Field><Field label="Wprowadzenie" wide><textarea rows={4} value={editing.introduction||""} onChange={e=>setEditing({...editing,introduction:e.target.value})}/></Field>
@@ -823,7 +942,9 @@ const cardBlockTypes: BlockType[] = [
   "related-stay",
 ];
 
-function Articles({ api, data, reload, notify }: ModuleProps) {
+function Articles({ api, data, reload, notify, visualPreview = false }: ModuleProps & { visualPreview?: boolean }) {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("");
   const [article, setArticle] = useState<Row | null>(null);
   const [device, setDevice] = useState("desktop");
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
@@ -1019,36 +1140,44 @@ function Articles({ api, data, reload, notify }: ModuleProps) {
     );
   }
 
+  const statusNames: Record<string, string> = { draft: "Szkic", review: "Do sprawdzenia", scheduled: "Zaplanowany", published: "Opublikowany" };
+  const filtered = editableArticles.filter(item =>
+    (!status || item.status === status) &&
+    String(item.title || "").toLocaleLowerCase("pl").includes(query.trim().toLocaleLowerCase("pl"))
+  );
+
   return (
-    <div className={styles.page}>
-      <div className={styles.toolbar}>
-        <p>Komponuj historie z prawdziwych bloków editorialowych.</p>
-        <button type="button" className={styles.primary} onClick={() => setArticle(empty)}>+ Nowy artykuł</button>
+    <section className={host.reportPanel} aria-labelledby="articles-list-title">
+      <p className={host.eyebrow}>JOURNAL TOKAMA</p>
+      <h2 id="articles-list-title">Biblioteka artykułów.</h2>
+      <div className={host.reportToolbar}>
+        <p>{filtered.length} z {editableArticles.length} artykułów</p>
+        <div>
+          <input type="search" aria-label="Szukaj artykułu" placeholder="Szukaj tytułu" value={query} onChange={event => setQuery(event.target.value)} />
+          <select aria-label="Filtruj status artykułu" value={status} onChange={event => setStatus(event.target.value)}>
+            <option value="">Wszystkie statusy</option>
+            {Object.entries(statusNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+          {!visualPreview && <button type="button" onClick={() => setArticle(empty)}>Nowy artykuł +</button>}
+        </div>
       </div>
-      <div className={styles.articleGrid}>
-        {editableArticles.map(item => {
-          const coverId = item.seo?.coverMediaId || item.seo?.ogImageId;
-          const cover = (data.media || []).find(asset => asset.id === coverId);
-          return <button type="button" key={item.id || `legacy-${item.slug}`} onClick={() => {
-            if (item.legacyImport) {
-              const legacy = blogArticles.find(articleItem => articleItem.slug === item.slug);
-              if (legacy) setArticle(legacyArticleToStudio(legacy));
-            } else setArticle(item);
-          }} aria-label={`Edytuj artykuł: ${item.title}`}>
-            <div className={styles.articleCardMedia}>
-              {cover ? cover.kind === "video" ? <video src={cover.public_url} muted playsInline /> : <img src={cover.public_url} alt={cover.alt_text || item.title} /> : <span>Dodaj okładkę</span>}
-              {item.seo?.homepageFeatured ? <b>STRONA GŁÓWNA</b> : null}
-            </div>
-            <div className={styles.articleCardCopy}>
-              <p className={styles.eyebrow}>{item.eyebrow}</p>
-              <h2>{item.title}</h2>
-              <span>{item.legacyImport ? "ISTNIEJĄCY · DO EDYCJI" : `${item.status} · v${item.current_version}`}</span>
-              <strong>{item.legacyImport ? "Przenieś do Studio i edytuj →" : "Edytuj artykuł →"}</strong>
-            </div>
-          </button>;
-        })}
-      </div>
-    </div>
+      {filtered.length ? (
+        <div className={host.dashboardTable}>
+          <table>
+            <thead><tr><th scope="col">Tytuł</th><th scope="col">Kategoria</th><th scope="col">Status</th>{!visualPreview && <th scope="col">Edycja</th>}</tr></thead>
+            <tbody>{filtered.map(item => (
+              <tr key={item.id || item.slug}>
+                <td>{item.title}</td><td>{item.eyebrow || "Journal"}</td><td>{statusNames[item.status] || item.status}</td>
+                {!visualPreview && <td><button type="button" className={host.tableAction} aria-label={`Edytuj: ${item.title}`} onClick={() => {
+                  const legacy = item.legacyImport ? blogArticles.find(entry => entry.slug === item.slug) : undefined;
+                  setArticle(legacy ? legacyArticleToStudio(legacy) : item);
+                }}>Otwórz ↗</button></td>}
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      ) : <p className={host.dashboardEmpty}>Nie znaleziono artykułów dla tego filtra.</p>}
+    </section>
   );
 }
 

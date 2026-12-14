@@ -1,0 +1,47 @@
+.form {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 440px);
+  text-align: left;
+  font-size: 13px;
+}
+.email { display: grid; gap: 6px; }
+.email input {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  color: #1f1f1f;
+  background: #fff;
+  border: 1px solid #bcb7b8;
+  border-radius: 0;
+  font: inherit;
+  font-size: 16px;
+}
+.consent { display: flex; align-items: flex-start; gap: 9px; line-height: 1.55; }
+.consent input { margin-top: 3px; accent-color: #1f1f1f; }
+.consent a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.form button {
+  min-height: 48px;
+  width: fit-content;
+  padding: 10px 18px;
+  border: 1px solid #fff;
+  background: #fff;
+  color: #1f1f1f;
+  box-shadow: inset 0 0 0 1px #1f1f1f;
+  font: inherit;
+  cursor: pointer;
+}
+.form button:disabled { opacity: .65; cursor: wait; }
+.form :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.status { margin: 0; }
+.status:empty { display: none; }
+
+/* ===== Redesign 2026-11 (mmhairshop look) ===== */
+.email input { border:1px solid #e0e0e0; border-radius:14px; padding:10px 16px; background:#fff; }
+.email input:focus { border-color:#1f1f1f; outline:none; }
+.form button { border-radius:999px; background:#1f1f1f; color:#fff; border-color:#1f1f1f; box-shadow:none; padding:10px 22px; }
+.form button:hover { background:#3a3a3a; }
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}

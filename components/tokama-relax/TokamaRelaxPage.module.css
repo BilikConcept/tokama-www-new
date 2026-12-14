@@ -20,7 +20,7 @@
 .intro h1,
 .copy h2 {
   margin: 0;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(32px, calc(28px + 1.6vw), 48px);
   font-weight: 400;
   letter-spacing: -0.04em;
@@ -29,7 +29,7 @@
 
 .intro h1 em,
 .copy h2 em {
-  font-style: italic;
+  font-style: normal;
 }
 
 .intro p {
@@ -164,7 +164,7 @@
 .copy h2 {
   max-width: 760px;
   margin: 0;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(28px, calc(23.38px + 1.233vw), 36px);
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -206,7 +206,7 @@
 .relaxDetailsHeader h2 {
   margin: 0;
   color: #111;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(28px, calc(23.38px + 1.233vw), 36px);
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -214,7 +214,7 @@
 }
 
 .relaxDetailsHeader h2 em {
-  font-style: italic;
+  font-style: normal;
 }
 
 .relaxDetailsHeader > p {
@@ -251,7 +251,7 @@
 .relaxDetail h3 {
   margin: 0;
   color: #111;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: 23px;
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -337,7 +337,7 @@
   max-width: 680px;
   margin: 0 0 34px;
   color: #111;
-  font-family: Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(28px, calc(23.38px + 1.233vw), 36px);
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -346,7 +346,7 @@
 }
 
 .relaxFooterBooking h2 em {
-  font-style: italic;
+  font-style: normal;
 }
 
 .relaxFooterForm {
@@ -488,3 +488,6 @@
   }
 }
 /* End relax page footer */
+
+/* ===== Redesign 2026-11: shapes (auto) ===== */
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}

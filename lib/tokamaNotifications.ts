@@ -1,3 +1,7 @@
+import { READ_ONLY } from "@/lib/readOnly";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { loadSmtpSettings, smtpFrom, smtpTransport } from "@/lib/tokama/mailSmtp";
+
 type SendTokamaEmailInput = {
   to: string;
   subject: string;
@@ -5,17 +9,52 @@ type SendTokamaEmailInput = {
   text?: string;
 };
 
-type SendTokamaSmsInput = {
-  to: string;
-  text: string;
-};
 
+export const bookingReplyTo = "booking@tokama.pl";
+
+export function bookingEmailFrom() {
+  return process.env.TOKAMA_BOOKING_EMAIL_FROM?.trim() || "Rezerwacje | TOKAMA <booking@tokama.pl>";
+}
+
+/**
+ * Sends a guest e-mail. When the booking mailbox (SMTP) is configured and switched on in the admin panel,
+ * the message goes out from that mailbox (booking@tokama.pl); otherwise it falls back to Resend.
+ */
 export async function sendTokamaEmail(input: SendTokamaEmailInput) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.TOKAMA_EMAIL_FROM;
+  if (READ_ONLY) {
+    console.warn(`[read-only] e-mail not sent: "${input.subject}" → ${input.to}`);
+    return { id: "read-only", via: "none" };
+  }
+  const smtp = await loadSmtpSettings(getSupabaseAdmin()).catch((error) => {
+    console.error("[tokama-mail] SMTP settings unavailable, using Resend.", error instanceof Error ? error.message : error);
+    return null;
+  });
+  if (smtp) {
+    try {
+      const info = await smtpTransport(smtp).sendMail({
+        from: smtpFrom(smtp),
+        replyTo: bookingReplyTo,
+        to: input.to,
+        subject: input.subject,
+        html: input.html,
+        text: input.text,
+      });
+      return { id: info.messageId, via: "smtp" };
+    } catch (error) {
+      console.error("[tokama-mail] SMTP send failed, falling back to Resend.", error instanceof Error ? error.message : error);
+      if (!process.env.RESEND_API_KEY) throw error;
+    }
+  }
 
-  if (!apiKey || !from) {
-    throw new Error("Missing RESEND_API_KEY or TOKAMA_EMAIL_FROM.");
+  return sendViaResend(input);
+}
+
+async function sendViaResend(input: SendTokamaEmailInput) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = bookingEmailFrom();
+
+  if (!apiKey) {
+    throw new Error("Missing RESEND_API_KEY.");
   }
 
   const response = await fetch("https://api.resend.com/emails", {
@@ -26,6 +65,7 @@ export async function sendTokamaEmail(input: SendTokamaEmailInput) {
     },
     body: JSON.stringify({
       from,
+      reply_to: bookingReplyTo,
       to: input.to,
       subject: input.subject,
       html: input.html,
@@ -37,56 +77,6 @@ export async function sendTokamaEmail(input: SendTokamaEmailInput) {
 
   if (!response.ok) {
     throw new Error(`Resend failed: ${response.status} ${JSON.stringify(result)}`);
-  }
-
-  return result;
-}
-
-function normalizeVonagePhone(phone: string) {
-  return phone.replace(/[^0-9]/g, "");
-}
-
-export async function sendTokamaSms(input: SendTokamaSmsInput) {
-  const apiKey = process.env.VONAGE_API_KEY;
-  const apiSecret = process.env.VONAGE_API_SECRET;
-  const from = process.env.VONAGE_SMS_FROM || "TOKAMA";
-  const to = normalizeVonagePhone(input.to);
-
-  if (!apiKey || !apiSecret) {
-    throw new Error("Missing VONAGE_API_KEY or VONAGE_API_SECRET.");
-  }
-
-  if (!to) {
-    throw new Error("Missing SMS recipient.");
-  }
-
-  const body = new URLSearchParams({
-    api_key: apiKey,
-    api_secret: apiSecret,
-    from,
-    to,
-    text: input.text,
-    type: "unicode",
-  });
-
-  const response = await fetch("https://rest.nexmo.com/sms/json", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body,
-  });
-
-  const result = await response.json().catch(() => null);
-
-  console.log("[TOKAMA SMS]", JSON.stringify(result, null, 2));
-
-  const message = result?.messages?.[0];
-
-  if (!response.ok || message?.status !== "0") {
-    throw new Error(
-      `Vonage SMS failed: ${response.status} ${JSON.stringify(result)}`
-    );
   }
 
   return result;

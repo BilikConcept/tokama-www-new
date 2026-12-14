@@ -33,10 +33,10 @@
 .content p {
   margin: 0 0 22px;
   color: rgba(255, 255, 255, 0.72);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .content h2 {
@@ -48,7 +48,7 @@
 }
 
 .content h2 em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 380;
   letter-spacing: -0.09em;
 }

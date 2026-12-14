@@ -1,3 +1,4 @@
+import { readOnlyFetch } from "@/lib/readOnly";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -46,7 +47,7 @@ export async function isHostApiRequest(request: Request) {
   }
 
   try {
-    const supabase = createClient(supabaseUrl, serviceKey, {
+    const supabase = createClient(supabaseUrl, serviceKey, { global: { fetch: readOnlyFetch() },
       auth: {
         persistSession: false,
         autoRefreshToken: false,
@@ -62,6 +63,11 @@ export async function isHostApiRequest(request: Request) {
       console.log("[TOKAMA HOST AUTH] Bearer token rejected.", error?.message || "");
       return false;
     }
+
+    // iOS app 2026-11: housekeeping accounts only reach /api/tokama-host/cleaning — never the admin API.
+    const { data: profile } = await supabase.from("hostapp_profiles").select("role, is_active").eq("id", user.id).maybeSingle();
+    if (profile?.role === "housekeeper") return false;
+    if (profile && profile.is_active === false) return false;
 
     return true;
   } catch (error) {

@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import {
-  calculateDiscountCents,
+  discountCentsFor,
   findDiscountCode,
   normalizeDiscountCode,
 } from "@/lib/tokama/discounts";
 import { sendTokamaEmail } from "@/lib/tokamaNotifications";
+import { buildGuestEmail, buildHostEmail } from "@/lib/tokama/emails/bookingRequest";
 import { sendTokamaNewReservationPush } from "@/lib/tokamaPush";
 import { getActiveOfferHeldHouseIds } from "@/lib/tokama/offerHolds";
 import {
@@ -53,10 +54,6 @@ function getHousesNeeded(adults: number, maxAdultsPerHouse: number) {
   return Math.ceil(adults / maxAdultsPerHouse);
 }
 
-function formatDate(value: string) {
-  const [year, month, day] = value.split("-");
-  return `${day}.${month}.${year}`;
-}
 
 function formatMoney(cents: number, currency = "PLN") {
   return new Intl.NumberFormat("pl-PL", {
@@ -89,115 +86,9 @@ function calculateAddonTotal(input: {
   return price * quantity;
 }
 
-function buildGuestEmail(input: {
-  locale: "pl" | "en";
-  guestName: string;
-  checkin: string;
-  checkout: string;
-  adults: number;
-  children: number;
-  housesCount: number;
-  total: string;
-}) {
-  const isEnglish = input.locale === "en";
 
-  const subject = isEnglish
-    ? "TOKAMA — reservation request received"
-    : "TOKAMA — otrzymaliśmy Twoją rezerwację";
 
-  const intro = isEnglish
-    ? "Thank you. We have received your reservation request. The host will verify availability and contact you with the next step."
-    : "Dziękujemy. Otrzymaliśmy Twoją prośbę o rezerwację. Host zweryfikuje dostępność i skontaktuje się z Tobą z kolejnym krokiem.";
 
-  const labels = isEnglish
-    ? { guest: "Guest", stay: "Stay", adults: "Adults", children: "Children", houses: "Houses", total: "Estimated total", payment: "Payment is not required yet. You will receive details after the host accepts your reservation." }
-    : { guest: "Gość", stay: "Pobyt", adults: "Dorośli", children: "Dzieci", houses: "Domki", total: "Szacunkowa suma", payment: "Płatność nie jest jeszcze wymagana. Szczegóły otrzymasz po akceptacji rezerwacji przez hosta." };
-
-  const html = `
-    <div style="margin:0;padding:32px 12px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#111111;line-height:1.55;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e5e5e5;">
-        <tr><td style="padding:28px 32px 18px;border-bottom:1px solid #e5e5e5;text-align:center;">
-          <a href="https://tokama-www-new.vercel.app/" style="text-decoration:none;color:#111111;">
-            <img src="https://tokama-www-new.vercel.app/tokama-logo.svg" width="142" alt="TOKAMA" style="display:inline-block;border:0;max-width:142px;height:auto;" />
-            <span style="display:block;margin-top:6px;font-size:9px;letter-spacing:3px;color:#666666;">WINDYKI · BLISKO NATURY</span>
-          </a>
-        </td></tr>
-        <tr><td style="padding:0;"><img src="https://tokama-www-new.vercel.app/email/tokama-hero.gif" width="620" alt="TOKAMA nad jeziorem" style="display:block;width:100%;height:auto;border:0;" /></td></tr>
-        <tr><td style="padding:32px;">
-          <p style="margin:0 0 12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#666666;text-align:center;">TOKAMA · ${isEnglish ? "RESERVATION REQUEST" : "PROŚBA O REZERWACJĘ"}</p>
-          <h1 style="margin:0 0 16px;font-size:30px;line-height:1.12;font-weight:500;letter-spacing:-.5px;text-align:center;">${isEnglish ? "We have your request." : "Mamy Twoją prośbę."}</h1>
-          <p style="margin:0 0 26px;font-size:16px;color:#444444;text-align:center;">${intro}</p>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #dedbd1;border-bottom:1px solid #dedbd1;">
-            <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">${labels.guest}</td><td align="right" style="padding:12px 0;font-size:14px;font-weight:bold;">${input.guestName}</td></tr>
-            <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">${labels.stay}</td><td align="right" style="padding:12px 0;font-size:14px;font-weight:bold;">${formatDate(input.checkin)} — ${formatDate(input.checkout)}</td></tr>
-            <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">${labels.adults} / ${labels.children}</td><td align="right" style="padding:12px 0;font-size:14px;font-weight:bold;">${input.adults} / ${input.children}</td></tr>
-            <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">${labels.houses}</td><td align="right" style="padding:12px 0;font-size:14px;font-weight:bold;">${input.housesCount}</td></tr>
-            <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">${labels.total}</td><td align="right" style="padding:12px 0;font-size:18px;font-weight:bold;">${input.total}</td></tr>
-          </table>
-          <p style="margin:24px 0 0;padding:16px;background:#f7f7f7;color:#444444;font-size:13px;text-align:center;">${labels.payment}</p>
-        </td></tr>
-        <tr><td style="padding:22px 32px;background:#20211e;color:#e9e7df;font-size:11px;letter-spacing:.4px;">TOKAMA · Windyki 116 · Iława<br /><a href="https://tokama-www-new.vercel.app/" style="color:#e9e7df;">tokama-www-new.vercel.app</a></td></tr>
-      </table>
-    </div>
-  `;
-
-  const text = `${intro}
-
-${isEnglish ? "Guest" : "Gość"}: ${input.guestName}
-${isEnglish ? "Stay" : "Pobyt"}: ${formatDate(input.checkin)} — ${formatDate(input.checkout)}
-${isEnglish ? "Adults" : "Dorośli"}: ${input.adults}
-${isEnglish ? "Children" : "Dzieci"}: ${input.children}
-${isEnglish ? "Houses" : "Domki"}: ${input.housesCount}
-${isEnglish ? "Estimated total" : "Szacunkowa suma"}: ${input.total}
-`;
-
-  return { subject, html, text };
-}
-
-function buildHostEmail(input: {
-  guestName: string;
-  guestEmail: string;
-  guestPhone: string;
-  checkin: string;
-  checkout: string;
-  adults: number;
-  children: number;
-  housesCount: number;
-  total: string;
-}) {
-  return {
-    subject: "TOKAMA — nowa rezerwacja",
-    html: `
-      <div style="margin:0;padding:32px 12px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#111111;line-height:1.55;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e5e5e5;">
-          <tr><td style="padding:28px 32px 18px;border-bottom:1px solid #e5e5e5;text-align:center;"><img src="https://tokama-www-new.vercel.app/tokama-logo.svg" width="142" alt="TOKAMA" style="display:inline-block;border:0;max-width:142px;height:auto;" /><span style="display:block;margin-top:6px;font-size:9px;letter-spacing:3px;color:#666666;">PANEL HOSTA · NOWA REZERWACJA</span></td></tr>
-          <tr><td style="padding:32px;"><p style="margin:0 0 12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#666666;text-align:center;">NOWE ZGŁOSZENIE</p><h1 style="margin:0 0 22px;font-size:30px;line-height:1.12;font-weight:500;text-align:center;">Nowa rezerwacja TOKAMA</h1>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #dedbd1;border-bottom:1px solid #dedbd1;">
-              <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">Gość</td><td align="right" style="padding:12px 0;font-size:14px;font-weight:bold;">${input.guestName}</td></tr>
-              <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">Kontakt</td><td align="right" style="padding:12px 0;font-size:14px;font-weight:bold;">${input.guestEmail}<br />${input.guestPhone}</td></tr>
-              <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">Pobyt</td><td align="right" style="padding:12px 0;font-size:14px;font-weight:bold;">${formatDate(input.checkin)} — ${formatDate(input.checkout)}</td></tr>
-              <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">Goście</td><td align="right" style="padding:12px 0;font-size:14px;font-weight:bold;">${input.adults} dorosłych · ${input.children} dzieci</td></tr>
-              <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">Domki</td><td align="right" style="padding:12px 0;font-size:14px;font-weight:bold;">${input.housesCount}</td></tr>
-              <tr><td style="padding:12px 0;color:#77766f;font-size:12px;">Szacunkowa suma</td><td align="right" style="padding:12px 0;font-size:18px;font-weight:bold;">${input.total}</td></tr>
-            </table>
-          </td></tr>
-          <tr><td style="padding:22px 32px;background:#20211e;color:#e9e7df;font-size:11px;letter-spacing:.4px;">TOKAMA · Windyki 116 · Iława</td></tr>
-        </table>
-      </div>
-    `,
-    text: `Nowa rezerwacja TOKAMA
-
-Gość: ${input.guestName}
-Email: ${input.guestEmail}
-Telefon: ${input.guestPhone}
-Pobyt: ${formatDate(input.checkin)} — ${formatDate(input.checkout)}
-Dorośli: ${input.adults}
-Dzieci: ${input.children}
-Domki: ${input.housesCount}
-Szacunkowa suma: ${input.total}
-`,
-  };
-}
 
 
 function addDays(date: Date, days: number) {
@@ -663,11 +554,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const discountPercent = Number(discount?.discount_percent || 0);
-    const discountCents = calculateDiscountCents(
-      subtotalBeforeDiscount,
-      discountPercent
-    );
+    const discountPercent = discount?.discount_type === "amount" ? 0 : Number(discount?.discount_percent || 0);
+    const discountCents = discountCentsFor(subtotalBeforeDiscount, discount);
     const totalEstimated = Math.max(0, subtotalBeforeDiscount - discountCents);
 
     const { data: reservation, error: reservationError } = await supabase
